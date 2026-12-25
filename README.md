@@ -1,5 +1,9 @@
 # 星光粒子圣诞树 · Starlight Christmas Tree
 
+**在线预览（GitHub Pages）：** <https://cyzhou09.github.io/starlight-christmas-tree/>  
+**GitHub 仓库：** <https://github.com/cyzhou09/starlight-christmas-tree>  
+> 在线版由 `main` 分支直接静态直出（`.nojekyll`，无需构建）；打开后自动播放 18 秒开场，可点右上角「跳过开场」，或访问 `?intro=0` 直接看成品落款。
+
 > 一棵由 **25,694 颗光尘**（高画质 100% 密度：24,000 树体 + 1,650 花环 + 44 装饰球）与 1,300 片雪花/浮尘组成的 3D 粒子圣诞树。
 > 七层裙摆式松枝在深蓝星夜里缓慢旋转，金色、香槟金与象牙白的粒子各自呼吸闪烁；树顶五角星芒呼吸明灭。
 > 开场是一段 18 秒的完整演出：4 条交叉星轨与中心光核/星芒蓄能 → 蓝白+暖金地面光池铺开 → 6 股金色光柱升起 → 12 条粒子流束旋入成树 → 树顶星亮起 → 约 7.9s 全屏粒子闪爆 → 成品树展示 → 树右移、左侧标题淡入、粒子祝福语 `Merry Christmas` / `2026` 在标题下方汇聚（窄屏时祝福语在树下方）。高画质使用约 14,000 颗临时粒子 + 中心光核/光池/全屏闪屏三层光源；开场可跳过（右上角「跳过开场」），`?intro=0` 或 reduced-motion 可直接进入成品落款。36 张关键帧与代码阶段的逐帧对应见 [`演示视频/关键帧分析与代码映射.md`](演示视频/关键帧分析与代码映射.md)。
@@ -76,6 +80,7 @@ but the server responded with a MIME type of "text/plain".
 - 端口参数：`serve.py --port 8080`、`serve.mjs --port 8080`；`npm start` 等价于 `node serve.mjs`。
 - 也可以用任意正确设置 MIME 的静态服务器（VS Code Live Server、`npx serve` 等），只要以项目根目录为静态根。**不要用 `file://` 直接打开**。
 - 页面不请求任何外部网络资源；Three.js r170 已放在 [`vendor/three/`](vendor/three/)，断网也能运行。
+- **GitHub Pages 部署**：仓库根目录即静态站点（入口 `index.html`，全部资源使用相对路径），已通过 `main` 分支 Pages 直出；根目录 `.nojekyll` 关闭 Jekyll 处理。修改后推送到 `main` 即可自动重新部署。
 - Vite 是可选的（默认交付形态不依赖）。
 
 ---
