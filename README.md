@@ -3,11 +3,11 @@
 **在线预览（GitHub Pages）：** <https://cyzhou09.github.io/starlight-christmas-tree/>  
 **单文件离线版：** [`starlight-christmas-tree.html`](starlight-christmas-tree.html)（约 719 KB，双击即可运行全部功能；在线打开：<https://cyzhou09.github.io/starlight-christmas-tree/starlight-christmas-tree.html>）  
 **GitHub 仓库：** <https://github.com/cyzhou09/starlight-christmas-tree>  
-> 在线版由 `main` 分支直接静态直出（`.nojekyll`，无需构建）；打开后自动播放 18 秒开场，可点右上角「跳过开场」，或访问 `?intro=0` 直接看成品落款。单文件离线版把 JS / CSS / Three.js 全部内联，可直接双击（`file://`）打开，同样支持全部交互与开场。
+> 在线版由 `main` 分支直接静态直出（`.nojekyll`，无需构建）；打开后自动播放约 12.4 秒开场，可点右上角「跳过开场」，或访问 `?intro=0` 直接看成品落款。单文件离线版把 JS / CSS / Three.js 全部内联，可直接双击（`file://`）打开，同样支持全部交互与开场。
 
 > 一棵由 **25,694 颗光尘**（高画质 100% 密度：24,000 树体 + 1,650 花环 + 44 装饰球）与 1,300 片雪花/浮尘组成的 3D 粒子圣诞树。
 > 七层裙摆式松枝在深蓝星夜里缓慢旋转，金色、香槟金与象牙白的粒子各自呼吸闪烁；树顶五角星芒呼吸明灭。
-> 开场是一段 18 秒的完整演出：4 条交叉星轨与中心光核/星芒蓄能 → 蓝白+暖金地面光池铺开 → 6 股金色光柱升起 → 12 条粒子流束旋入成树 → 树顶星亮起 → 约 7.9s 全屏粒子闪爆 → 成品树展示 → 树右移、左侧标题淡入、粒子祝福语 `Merry Christmas` / `2026` 在标题下方汇聚（窄屏时祝福语在树下方）。高画质使用约 14,000 颗临时粒子 + 中心光核/光池/全屏闪屏三层光源；开场可跳过（右上角「跳过开场」），`?intro=0` 或 reduced-motion 可直接进入成品落款。36 张关键帧与代码阶段的逐帧对应见 [`演示视频/关键帧分析与代码映射.md`](演示视频/关键帧分析与代码映射.md)。
+> 开场是一段约 **12.4 秒**的完整演出（相比参考视频约 18 秒，展示段已压缩）：4 条交叉星轨与中心光核/星芒蓄能 → 蓝白+暖金地面光池铺开 → 6 股金色光柱升起 → 12 条粒子流束旋入成树 → 树顶星亮起 → 约 7.9s 全屏粒子闪爆 → 成品树仅停留 0.5s（8.5–9.0s）→ 9.0s 起树右移、左侧标题淡入、粒子祝福语 `Merry Christmas` / `2026` 在标题下方汇聚（窄屏时祝福语在树下方），11.4s 落定。高画质使用约 14,000 颗临时粒子 + 中心光核/光池/全屏闪屏三层光源；开场可跳过（右上角「跳过开场」），`?intro=0` 或 reduced-motion 可直接进入成品落款。36 张关键帧与代码阶段的逐帧对应见 [`演示视频/关键帧分析与代码映射.md`](演示视频/关键帧分析与代码映射.md)。
 > 源码版是纯原生 ES Module + Three.js + 自写 GLSL，无需构建、无需 `npm install`、无外部图片/字体/接口；单文件离线版则由同一份源码打包生成（仅重建单文件版时需要 `npm install` 安装开发依赖 esbuild）。
 
 ![暖金圣诞 · 默认状态（自动旋转开启）](qa/desktop-hero.png)
@@ -31,7 +31,7 @@
 如果只想把圣诞树发给别人或在自己电脑上直接打开，用仓库根目录的 [`starlight-christmas-tree.html`](starlight-christmas-tree.html)：
 
 - **双击即可**（或拖进 Chrome / Edge / Safari / Firefox）；**不需要本地服务器、不需要联网、不需要解压目录**。
-- 全部功能都在里面：18 秒开场与跳过/重播、四套主题、密度/闪烁/辉光/自动旋转/飘雪/复位、移动端适配、键盘与 reduced-motion 支持、`window.__XMAS__` 调试钩子。
+- 全部功能都在里面：约 12.4 秒开场与跳过/重播、四套主题、密度/闪烁/辉光/自动旋转/飘雪/复位、移动端适配（树略缩、祝福语更大）、键盘与 reduced-motion 支持、`window.__XMAS__` 调试钩子。
 - 支持相同 URL 参数，例如 `starlight-christmas-tree.html?intro=0` 直达成品落款、`?quality=high&adaptive=0` 固定高画质（直接改地址栏即可）。
 - 已用 `file://` 实测：`npm run test:single` → **29/29 通过**（真实点击跳过、四主题、全部滑杆/开关、滚轮缩放、复位、重播后自然播完、移动端抽屉、无外网请求/无 console 错误）。
 - 由 [`tools/build-single.mjs`](tools/build-single.mjs) 从同一份源码生成（esbuild 打包 + 内联 CSS/Three.js）。改完源码后重新生成：
@@ -108,7 +108,7 @@ but the server responded with a MIME type of "text/plain".
 
 | 操作 | 效果 |
 | --- | --- |
-| 开场动画 | 18 秒分阶段呈现：交叉星轨 + 中心光核/星芒 → 地面蓝金光池 → 金色光柱 → 12 条流束旋涡成树 → 树顶星与全屏闪爆 → 成品展示 → 宽屏树右移、左侧标题与粒子祝福语 `Merry Christmas` / `2026` 落款（窄屏树居中、祝福语在树下方）。时间线见 [`src/config.js`](src/config.js) 的 `CONFIG.intro.timeline` |
+| 开场动画 | 约 12.4 秒分阶段呈现：交叉星轨 + 中心光核/星芒 → 地面蓝金光池 → 金色光柱 → 12 条流束旋涡成树 → 树顶星与全屏闪爆（7.9s）→ 0.5s 成品展示 → 9.0s 起树右移、标题与粒子祝福语 `Merry Christmas` / `2026` 落款（窄屏树居中、祝福语在树下方），11.4s 落定。时间线见 [`src/config.js`](src/config.js) 的 `CONFIG.intro.timeline` |
 | 跳过开场 | 开场播放期间只在右上角显示「跳过开场」，点击立即进入成品落款；`?intro=0` 或系统 reduced-motion 可在加载后直达尾声 |
 | 重播按钮 | 落款后显示在右上角（与「控制台」launcher 并排）；重播完整开场并重置视角/面板状态；开场播放期间视角依旧可拖动，结束后仍可拖动旋转与缩放 |
 | 树体自身 | 缓慢自动旋转（默认约 31 秒/圈），可在面板关闭或调速 |
@@ -127,7 +127,7 @@ but the server responded with a MIME type of "text/plain".
 **响应式**：桌面（>820px）面板固定在右上，但**默认收起**；开场与落款阶段保持收起，避免遮住落款/祝福语，点击右上角「控制台」launcher 展开；≤820px 自动变为底部玻璃抽屉（默认收起，launcher 打开，带遮罩与滚动）。390×844、1440×900、1920×1080 以及 resize / 横竖屏切换都已适配；相机取景会自动按宽高比重新拟合并保留用户当前缩放比例。
 
 **无障碍 / 降级**：
-- 开启系统 `prefers-reduced-motion: reduce` 时，自动跳过 18 秒开场直接显示成品落款，初始不自动旋转，UI / loader 过渡减弱；仍可手动打开自动旋转或点重播。可用 `?intro=1` 强制播放开场进行验收。
+- 开启系统 `prefers-reduced-motion: reduce` 时，自动跳过开场直接显示成品落款，初始不自动旋转，UI / loader 过渡减弱；仍可手动打开自动旋转或点重播。可用 `?intro=1` 强制播放开场进行验收。
 - 无 WebGL2 或初始化失败时，加载遮罩显示可读的中文错误提示，不会黑屏卡住。
 - 低端设备自动降低粒子数与渲染分辨率，见下文「性能」。
 
@@ -189,7 +189,7 @@ but the server responded with a MIME type of "text/plain".
 ### 5. 相机、交互与自适应
 
 - **树体自转与相机分离**：自动旋转作用在 `tree.group` 上（绕自身 Y 轴），背景、雪、星保持稳定；用户拖动由 `OrbitControls` 环绕相机完成。两者互不抢夺状态，所以「拖动旋转视角」不会打断树的缓慢自转，也不会改变树的形态。
-- **相机拟合**（[`src/core/SceneApp.js`](src/core/SceneApp.js)）：`fitHeight = 20.8`、`fitWidth = 11.9`、`fov = 38`、目标点位于树高约 58.5% 处，初始约 4° 俯视。横屏由高度决定距离，竖屏由宽度决定距离；窗口 resize 时保留用户当前缩放比与观察方向，只重算默认距离与限制。
+- **相机拟合**（[`src/core/SceneApp.js`](src/core/SceneApp.js)）：`fitHeight = 20.8`、`fitWidth = 13.2`、`fov = 38`、目标点位于树高约 58.5% 处，初始约 4° 俯视。横屏由高度决定距离，竖屏由宽度决定距离；窗口 resize 时保留用户当前缩放比与观察方向，只重算默认距离与限制。`fitWidth` 从 11.9 调到 13.2 后，手机竖屏的树约缩小 10%，给顶部标题和下方两行祝福语留出更多空间。
 - **平滑度**：`OrbitControls` 开启 damping（0.06），`enablePan = false` 保持构图；滚轮/双指缩放范围 56%–160%；复位视角使用 0.85s easeInOutCubic 的 wall-clock 补间（低帧率不会慢动作）。交互期间不会重建几何体。
 - **性能**：
 
@@ -210,13 +210,13 @@ but the server responded with a MIME type of "text/plain".
   - 点精灵尺寸按物理像素 `uPixelScale` 计算，DPR 变化时视觉大小保持一致；点的大小/亮度由视深进一步调制，形成空间纵深。所有几何体 `frustumCulled = false` 避免旋转时边缘弹出（树始终在视锥内）。
   - `prefers-reduced-motion`：关闭初始自动旋转并减弱 UI 过渡，但保留用户手动交互。
 
-### 6. 开场动画（18 秒，真实时间推进）
+### 6. 开场动画（约 12.4 秒，真实时间推进）
 
 时间线统一放在 [`src/config.js`](src/config.js) 的 `CONFIG.intro`（`timeline`、`layout`、`effects`、`lights`），由 `SceneApp._applyIntroFrame(t)` 每一帧写入场景；`scene/IntroEffects.js` 负责 14,000 颗临时粒子（4 条椭圆星轨、地面蓝金粒子环、6 股金色光柱、12 条旋涡流束 + 云团、4400 颗爆闪粒子），`scene/IntroLights.js` 负责中心光核/星芒、地面光池与全屏闪屏三层加法光源。树体在 gather 前完全隐藏，随后按高度/外侧错峰螺旋收束；树顶星、粒子祝福语与落款跟着同一时间线走。
 
-- **真实时间**：loader 完全隐藏后才开始计时，`introElapsed` 用 `Math.min(rawDt, 0.25)` 推进，低帧率设备上不会被 `dt` 钳成慢动作；18s 结束后继续呼吸/旋转。
-- **落款布局**：宽屏（宽高比 ≥ 1.18）树与地面光池/粒子环/雾光一起右移 4.9 世界单位，标题在左淡入，祝福语在左侧标题下方汇聚；窄屏树居中、祝福语在树下方。面板在所有阶段保持收起，最终 launcher 与 replay 同时出现在右上角。
-- **状态机**：`SceneApp` 每帧只调用 `ui.setIntroState('playing' | 'finalizing' | 'finale')`；UI 负责 body class、标题淡入、chrome 显隐、面板关闭、`inert` 与焦点。开场期间仅显示 `#skip-intro`；落款开始后标题先出现，16.4s 完成后显示 hint/corner/launcher/replay。
+- **真实时间**：loader 完全隐藏后才开始计时，`introElapsed` 用 `Math.min(rawDt, 0.25)` 推进，低帧率设备上不会被 `dt` 钳成慢动作；12.4s 结束后继续呼吸/旋转。爆闪 8.5s 结束后只停留 0.5s 就进入落款（9.0s），标题随即出现、11.4s 前两行祝福语完全成形，不再有“树已经转完却迟迟不出字”的等待。
+- **落款布局**：宽屏（宽高比 ≥ 1.18）树与地面光池/粒子环/雾光一起右移 4.9 世界单位，标题在左淡入，祝福语在左侧标题下方汇聚；窄屏树居中、祝福语在树下方。手机版额外调整：`camera.fitWidth` 13.2（树约缩小 10%）、`narrowGreetingScale` 0.70 / `narrowGreetingY -2.45` / 窄屏 `uGain 1.18`（两行祝福语更大、更清楚）。面板在所有阶段保持收起，最终 launcher 与 replay 同时出现在右上角。
+- **状态机**：`SceneApp` 每帧只调用 `ui.setIntroState('playing' | 'finalizing' | 'finale')`；UI 负责 body class、标题淡入、chrome 显隐、面板关闭、`inert` 与焦点。开场期间仅显示 `#skip-intro`；9.0s 落款开始后标题先出现，11.4s 完成后显示 hint/corner/launcher/replay。
 - **跳过/重播**：`skipIntro()` 立即落到 finale；`replayIntro()` 重置时间线、树、地面、祝福语、视角与面板；`?intro=0`、reduced-motion 直达 finale。
 - **QA 钩子**：`window.__XMAS__.seekIntro(seconds, paused=true)` 可把开场定格到任意秒（逐帧验证），`resumeIntro()` 继续；状态字段见 §六。逐帧/参考视频对照见 [`演示视频/关键帧分析与代码映射.md`](演示视频/关键帧分析与代码映射.md)。
 
@@ -297,11 +297,11 @@ QA 逐张目检没有发现 P0/P1 视觉问题；下面几条是「可以更好�
 | 想让树顶三层之间的「台阶暗部」更明显 | 略降 `CONFIG.tree.tierOverlap`（1.12 → 1.07），或提高 `tree.branchWeightPower` 让上层稍稀；也可以在 `TreeSystem` 里把上层 `fillFraction` 再调暗 |
 | 近景失焦大雪片略多 | 降 `CONFIG.snow.bokehChance`（0.05 → 0.035）或 `bokehSize`；总雪量由 `quality.*.snow` 控制 |
 | 星芒光晕想更收敛 | 只调 [`src/shaders/star.js`](src/shaders/star.js) 里的光晕权重/`edgeCol` 增益；不要动 `CONFIG.bloom.threshold` 太多（星空星点与亮部会一起变） |
-| 开场 3.1–4.6s 的旋涡静态帧仍偏“粒子云/漏斗”，绕核弧线不够抢眼（P2） | 在 [`src/scene/IntroEffects.js`](src/scene/IntroEffects.js) 的 wave 生成里加大流束粒子尺寸/能量、减少每条流束的 target 夹角与 delay 抖动，或加少量 AfterimagePass 拖尾（有残影与性能成本）；这属于风格取舍，不影响叙事节奏 |
+| 开场 3.4–4.8s 的旋涡静态帧仍偏“粒子云/漏斗”，绕核弧线不够抢眼（P2） | 在 [`src/scene/IntroEffects.js`](src/scene/IntroEffects.js) 的 wave 生成里加大流束粒子尺寸/能量、减少每条流束的 target 夹角与 delay 抖动，或加少量 AfterimagePass 拖尾（有残影与性能成本）；这属于风格取舍，不影响叙事节奏 |
 | 开场地面光池略大/偏亮（P2） | 降 `CONFIG.intro.lights.groundGain`（0.52 → 0.48）或 `IntroLights.js` 的 `GROUND_ENV.afterglow`（0.47 → 0.40）/ `poolRadius`；不要同时动 `Ground.js` 的雾光，否则树底会发灰 |
 | 7.9s 爆闪中心想更“粒子感”、少一点白热（可选微调，未计入 QA 的 7 项 P2） | 降 `CONFIG.intro.lights.flashGain`（0.70 → 0.62）或解冻 [`src/scene/IntroLights.js`](src/scene/IntroLights.js) 的 `FLASH_FRAGMENT` 中心权重；不要降低 `BURST` 粒子尺寸，否则满屏飞散会变空 |
-| 移动端 finale 的祝福语叠在光池/最下层粒子上，对比度偏低（P2） | 把 `CONFIG.intro.layout.narrowGreetingY` 从 `-2.25` 略微上移/下调（留出与树根或底部 hint 的间距），或在 `ParticleGreeting` 的窄屏布局加一层很淡的暗底；当前文字仍可读 |
-| 想改开场节奏/时长 | 改 `CONFIG.intro.timeline`（如把 `layout` 提前到 `[13.6, 16.0]`）即可同时带动星、祝福语和 UI 状态；改完记得用 `?intro=0` 与重播各跑一次 |
+| 移动端 finale 的祝福语仍叠在光池高亮区、`2026` 偏淡（P2；已放大/提亮/下移） | 当前 `narrowGreetingScale=0.70`、`narrowGreetingY=-2.45`、窄屏 `uGain=1.18`；`Merry Christmas` 清晰度已改善，与 hint/corner 间隔约 60px 且不重叠。若想进一步：再下调 `narrowGreetingY` 避开光池最亮带、提高 `uGain`，或在窄屏布局加一层很淡的暗底；不要同时缩字，否则会回到“偏小” |
+| 想改开场节奏/时长 | 改 `CONFIG.intro.timeline`；当前 `layout: [9.0, 11.4]`、`total: 12.4`（爆闪 8.5s 后仅留 0.5s）。例如把 `layout` 提前到 `[8.6, 11.0]` 并同步 `total: 12.0` 即可整体再快 0.4s；改完记得用 `?intro=0` 与重播各跑一次 |
 
 这些调整都只改颜色/尺寸/权重，不会破坏 7 层骨架；改完刷新即可。
 
@@ -359,7 +359,7 @@ christmas-particle-tree/
    ├─ desktop-{golden,ice,classic,aurora}.png
    ├─ mobile-golden.png / mobile-panel.png
    ├─ low-quality.png
-   ├─ intro-01-…17-*.png         # 真实开场关键时间点（16 张 seek 定格 + 16.8s 自然 finale）
+   ├─ intro-01-…17-*.png         # 真实开场关键时间点（16 张 seek 定格 + 12.0s 自然 finale）
    ├─ intro-extra-*.png / intro-reduced-motion.png / mobile-intro-01-playing.png / mobile-intro-02-finale.png
    ├─ qa-report.json / qa-summary.md / manual-issues.json / static-report.json
    └─ ...（加载页、面板收起、密度、主题等附加证据）
@@ -380,7 +380,7 @@ christmas-particle-tree/
 | `intro` | `0` / `1` | `0`：跳过开场直达成品落款（QA 基线/调试）；`1`：在 reduced-motion 下仍强制播放开场 |
 
 示例：
-- 完整体验：`http://localhost:8000/`（加载后播放 18 秒开场）
+- 完整体验：`http://localhost:8000/`（加载后播放约 12.4 秒开场）
 - 强制高画质且关闭自动降档（截图/展示）：`http://localhost:8000/?quality=high&adaptive=0`
 - 直达成品落款（跳过开场）：`http://localhost:8000/?intro=0`
 - 低端设备演示：`http://localhost:8000/?quality=low&adaptive=0`
@@ -394,7 +394,7 @@ christmas-particle-tree/
 
 ## 七、验收与自检
 
-> **最终验收结果（Chrome 159 headless + SwiftShader，2026-12-25，开场动画定稿版）**：自动检查 **277/277 全部通过**（浏览器 **234** + 静态 **43**），阻塞失败 **0**，自动 P0/P1/P2 失败 **0/0/0**；无 console.error / pageerror / 失败请求 / 外部请求（仅有 4 条 SwiftShader 的 `ReadPixels` 性能警告）；逐张目检 **P0 = 0、P1 = 0**，保留 **7 项非阻塞 P2**（3 项开场：旋涡静态弧线、9–17s 光池偏大、移动端 finale 祝福语叠在光池上对比度偏低；4 项历史美术/氛围项，详见 [`qa/manual-issues.json`](qa/manual-issues.json) 与 §四.5）。全量耗时约 **305s**（intro 106s / desktop 122s / mobile 29s / low 17s / auto 30s / static 43 项）；真实自然播放 intro 起点→finale 实测 wall 16.47s / introElapsed 16.50s，不存在 dt 钳制慢动作。证据与逐项明细见 [`qa/qa-summary.md`](qa/qa-summary.md)、[`qa/qa-report.json`](qa/qa-report.json)、[`qa/manual-issues.json`](qa/manual-issues.json)、[`qa/static-report.json`](qa/static-report.json)。
+> **最终验收结果（Chrome 159 headless + SwiftShader，2026-12-25，12.4s 压缩开场 + 手机树缩小/祝福语放大定稿版）**：自动检查 **282/282 全部通过**（浏览器 **239** + 静态 **43**），阻塞失败 **0**，自动 P0/P1/P2 失败 **0/0/0**；无 console.error / pageerror / 失败请求 / 外部请求（仅有 4 条 SwiftShader 的 `ReadPixels` 性能警告）；逐张目检 **P0 = 0、P1 = 0**，保留 **7 项非阻塞 P2**（3 项开场：3.4–4.8s 旋涡静态弧线、8.5–11.8s 地面光池偏大偏亮、移动端祝福语虽已放大/提亮/下移但仍叠光池且 `2026` 偏淡；4 项历史美术/氛围项，详见 [`qa/manual-issues.json`](qa/manual-issues.json) 与 §四.5）。全量耗时约 **298s**（intro 101s / desktop 121s / mobile 28s / low 18s / auto 30s / static 43 项）；真实自然播放 intro 起点→finale 实测 **wall 11.67s / introElapsed 11.52s**（finalizing 首帧 9.01s；总时间线 12.4s），不存在 dt 钳制慢动作。单文件离线版另行检查 `npm run test:single` **29/29**（自然 finale 11.57s，不计入上面 282 项）。证据与逐项明细见 [`qa/qa-summary.md`](qa/qa-summary.md)、[`qa/qa-report.json`](qa/qa-report.json)、[`qa/manual-issues.json`](qa/manual-issues.json)、[`qa/static-report.json`](qa/static-report.json)。
 
 ```bash
 # 1) 静态完整性：文件、importmap、无外链、file://、DOM ID、README 启动命令、ES import 可解析
@@ -402,7 +402,7 @@ node tests/static-check.mjs      # 或 npm run check
 
 # 2) 完整浏览器 QA（Node 22+；自动找 Chrome/Edge，自动起本地服务，截图 + 报告）
 node tests/browser-qa.mjs        # 或 npm run qa（全量约 5 分钟）
-node tests/browser-qa.mjs --only intro        # 仅开场：真实计时 + skip/replay + seek 关键帧（约 106s）
+node tests/browser-qa.mjs --only intro        # 仅开场：真实计时 + skip/replay + seek 关键帧（约 101s）
 node tests/browser-qa.mjs --only mobile,low
 node tests/browser-qa.mjs --only desktop --stable 2500
 BASE_URL=http://127.0.0.1:8000/ node tests/browser-qa.mjs
@@ -411,16 +411,16 @@ BASE_URL=http://127.0.0.1:8000/ node tests/browser-qa.mjs
 node tests/single-file-check.mjs   # 或 npm run test:single；需先有构建好的 starlight-christmas-tree.html
 ```
 
-**单文件离线版（独立检查，不替代上面的 277 项源码版 QA）**：`npm run test:single` 用本机 Chrome/Edge 以 `file://` 打开 `starlight-christmas-tree.html`，实测 **29/29 通过**：开场自动播放→真实点击跳过→finale、四主题、密度/闪烁/辉光/速度滑杆、自动旋转/飘雪开关、滚轮缩放、复位视角、重播后自然播完（约 16.5s）、移动端 390×844 抽屉、无 http(s) 请求、无 console/page 错误。单文件版与源码版共用同一套 JS/CSS，只是打包内联，因此源码版 QA 覆盖的视觉/交互逻辑同样适用。
+**单文件离线版（独立检查，不替代上面的 282 项源码版 QA）**：`npm run test:single` 用本机 Chrome/Edge 以 `file://` 打开 `starlight-christmas-tree.html`，实测 **29/29 通过**：开场自动播放→真实点击跳过→finale、四主题、密度/闪烁/辉光/速度滑杆、自动旋转/飘雪开关、滚轮缩放、复位视角、重播后自然播完（约 11.57s）、移动端 390×844 抽屉、无 http(s) 请求、无 console/page 错误。单文件版与源码版共用同一套 JS/CSS，只是打包内联，因此源码版 QA 覆盖的视觉/交互逻辑同样适用。
 
 无头 Chrome 默认使用 SwiftShader 软件 WebGL：它保证 WebGL2 可用，但帧率只有几 FPS，不能代表真实 GPU 性能；为了拿到完整画质，QA 桌面/主题/移动端用 `?quality=high&adaptive=0`，并单独测试 `?quality=low&adaptive=0` 与默认 auto。真实低端设备上的自动降档与 DPR 限制由 `Quality.js` + `SceneApp.js` 处理。
 
 QA 检查覆盖：
 - 加载：中文标题、loader 自动消失、无 console/page 错误、无失败请求、无外部资源请求；
-- 开场：真实自然播放计时（约 16.4s 落定、18s 结束，不是 dt 慢动作）、关键时间点 seek 定格目检、跳过/重播、`?intro=0`、reduced-motion 直达、finale 标题/祝福语/树右移/地面跟随/launcher/replay/面板收起、移动端 playing→跳过→finale；
+- 开场：真实自然播放计时（约 11.4s 落定、12.4s 结束，不是 dt 慢动作）、关键时间点 seek 定格目检、跳过/重播、`?intro=0`、reduced-motion 直达、finale 标题/祝福语/树右移/地面跟随/launcher/replay/面板收起、移动端 playing→跳过→finale；
 - 树体存在：树冠区域暖金/亮部启发式 + 逐张人工目检（避免只被星芒/背景「骗过」）；
 - 交互：自动旋转开关/速度/停止、闪烁、辉光、密度 40→140→100、四主题、飘雪、复位视角、面板开合；
-- 移动端 390×844：默认收起、launcher、打开/关闭、抽屉滚动到底可操作、无溢出；
+- 移动端 390×844：默认收起、launcher、打开/关闭、抽屉滚动到底可操作、无溢出；**树缩小（cameraDistance 37.4→41.5）与祝福语更大/更亮/下移**，与 hint/corner 不重叠；
 - 低画质：粒子数明显降低、轻量徽标出现、不报错；
 - resize 1440×900 → 1100×700；键盘 focus-visible；主题按钮 `aria-pressed`；无外链/无 file://。
 
@@ -430,7 +430,7 @@ QA 检查覆盖：
 
 ## 八、设计与实现取舍 / 已知限制
 
-- **开场是完整的 18 秒演出**：加载完成后自动播放，期间标题/面板/launcher/replay/底部提示隐藏，只保留右上角「跳过开场」；这是为了接近参考视频的沉浸式开场，不是功能缺失。`?intro=0` 或系统 reduced-motion 可直达成品落款；重播按钮可在落款后重看。由于开场计时按真实时间推进，低帧率设备上不会拖成几十秒。
+- **开场是约 12.4 秒的演出**：加载完成后自动播放，期间标题/面板/launcher/replay/底部提示隐藏，只保留右上角「跳过开场」；这是为了接近参考视频的沉浸式开场，不是功能缺失。`?intro=0` 或系统 reduced-motion 可直达成品落款；重播按钮可在落款后重看。由于开场计时按真实时间推进，低帧率设备上不会拖成几十秒。第二轮优化把原 18 秒版本压缩为 12.4 秒：爆闪 8.5s 后只停留 0.5s 即开始落款，9.0s 标题开始出现、11.4s 前祝福语完整成形。
 - **落款构图与面板默认状态**：宽屏结束时树与地面光池/粒子环右移、标题与粒子祝福语在左，面板保持收起；因此桌面首次加载不再默认展开面板，需点右上角「控制台」打开。面板打开时会覆盖右侧部分树景，这是浮层控制的预期取舍。
 - **开场粒子的数量**：高画质约 14,000 颗临时粒子（星轨 3000 / 地面粒子环 1700 / 光柱 1300 / 旋涡 3600 / 爆闪 4400），medium / low 分别按 0.82 / 0.62 缩放；外加上 `IntroLights` 的三层加法光源与树体本身，因此开场是全片最重的阶段。低端设备如觉得开场吃紧，可优先降 `CONFIG.intro.effects.qualityScale.low` 或 `CONFIG.intro.lights` 的 gain。
 - **开场光源是全屏加法层**：中心光核与爆闪在峰值时会很亮（这是对参考 8/31 帧强闪的还原）；如果觉得过曝，调低 `CONFIG.intro.lights.coreGain / flashGain` 即可，不必改 shader。

@@ -12,7 +12,7 @@
  *   ?adaptive=0                关闭自动降档（截图/录屏稳定）
  *   ?theme=golden|ice|classic|aurora  初始主题
  *   ?autoRotate=0|1            强制初始自动旋转开关
- *   ?intro=0                   跳过 18 秒开场，直接落到成品落款布局（QA 基线/调试）
+ *   ?intro=0                   跳过开场（现约 12.4 秒），直接落到成品落款布局（QA 基线/调试）
  *   ?intro=1                   在 prefers-reduced-motion 下仍强制播放开场
  */
 

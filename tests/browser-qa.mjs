@@ -95,25 +95,25 @@ const REQUIRED_DOM_IDS = [
   'themes', 'reset-view', 'panel', 'panel-launcher', 'panel-close', 'loader', 'scene-canvas',
   'skip-intro', 'replay-intro',
 ];
-// 开场关键帧：时间 (秒) → 截图文件（1280×720，16:9 对齐参考视频）。分两遍（自然播放 + 重播）拍摄以避开 0.5s 级别的截图延迟。
+// 开场关键帧：时间 (秒) → 截图文件（1280×720，16:9 对齐参考视频）。新时间线 total 12.4s（layout 9.0–11.4，11.4s finale）；16 张 seek 定格 + 12.0s 自然 settled finale。
 const INTRO_TARGETS = [
   { key: '01', t: 0.5, phase: 'orbit', name: 'intro-01-0.5s-orbit.png' },
   { key: '02', t: 1.0, phase: 'orbit', name: 'intro-02-1.0s-orbit.png' },
   { key: '03', t: 1.6, phase: 'ground', name: 'intro-03-1.6s-ground.png' },
   { key: '04', t: 2.2, phase: 'ascent', name: 'intro-04-2.2s-ascent.png' },
-  { key: '05', t: 3.0, phase: 'vortex', name: 'intro-05-3.0s-vortex.png' },
-  { key: '06', t: 3.8, phase: 'vortex', name: 'intro-06-3.8s-vortex.png' },
-  { key: '07', t: 4.6, phase: 'vortex', name: 'intro-07-4.6s-vortex.png' },
-  { key: '08', t: 5.6, phase: 'tree', name: 'intro-08-5.6s-tree.png' },
-  { key: '09', t: 6.4, phase: 'tree', name: 'intro-09-6.4s-tree.png' },
-  { key: '10', t: 7.2, phase: 'tree', name: 'intro-10-7.2s-tree.png' },
-  { key: '11', t: 7.85, phase: 'burst', name: 'intro-11-7.85s-burst.png' },
-  { key: '12', t: 8.4, phase: 'after-burst', name: 'intro-12-8.4s-after-burst.png' },
-  { key: '13', t: 10.0, phase: 'showcase', name: 'intro-13-10.0s-showcase.png' },
-  { key: '14', t: 12.5, phase: 'showcase', name: 'intro-14-12.5s-showcase.png' },
-  { key: '15', t: 14.8, phase: 'layout', name: 'intro-15-14.8s-layout.png' },
-  { key: '16', t: 15.6, phase: 'layout', name: 'intro-16-15.6s-layout.png' },
-  { key: '17', t: 16.8, phase: 'finale', name: 'intro-17-16.8s-finale.png' },
+  { key: '05', t: 2.8, phase: 'ascent', name: 'intro-05-2.8s-ascent.png' },
+  { key: '06', t: 3.4, phase: 'vortex', name: 'intro-06-3.4s-vortex.png' },
+  { key: '07', t: 4.2, phase: 'vortex', name: 'intro-07-4.2s-vortex.png' },
+  { key: '08', t: 4.8, phase: 'vortex', name: 'intro-08-4.8s-vortex.png' },
+  { key: '09', t: 5.6, phase: 'tree', name: 'intro-09-5.6s-tree.png' },
+  { key: '10', t: 6.4, phase: 'tree', name: 'intro-10-6.4s-tree.png' },
+  { key: '11', t: 7.2, phase: 'tree', name: 'intro-11-7.2s-tree.png' },
+  { key: '12', t: 7.85, phase: 'burst', name: 'intro-12-7.85s-burst.png' },
+  { key: '13', t: 8.4, phase: 'after-burst', name: 'intro-13-8.4s-after-burst.png' },
+  { key: '14', t: 9.8, phase: 'layout', name: 'intro-14-9.8s-layout.png' },
+  { key: '15', t: 10.6, phase: 'layout', name: 'intro-15-10.6s-layout.png' },
+  { key: '16', t: 11.8, phase: 'finale', name: 'intro-16-11.8s-finale.png' },
+  { key: '17', t: 12.0, phase: 'finale', name: 'intro-17-12.0s-finale.png' },
 ];
 const INTRO_REQUIRED_SHOTS = INTRO_TARGETS.map((item) => [item.name, 1280, 720, 'P1']);
 const REQUIRED_SHOTS = {
@@ -621,6 +621,8 @@ function imageStats(img) {
       desktopTree: regionStats(img, { x0: 0.50, x1: 0.74, y0: 0.35, y1: 0.84 }),
       // 移动端（窄屏）：树保持居中，标题在顶部、祝福语在树下方；区域避开标题与底部祝福语。
       mobileTree: regionStats(img, { x0: 0.15, x1: 0.85, y0: 0.34, y1: 0.80 }),
+      // 移动端 finale 祝福语带（narrowGreetingScale 0.70 / Y -2.45：约 y 0.82–0.90、x 0.26–0.74）；含少量光池内缘，仅作存在性/目检辅助。
+      mobileGreeting: regionStats(img, { x0: 0.26, x1: 0.74, y0: 0.81, y1: 0.93 }),
       star: regionStats(img, { x0: 0.35, x1: 0.65, y0: 0.02, y1: 0.22 }),
       ground: regionStats(img, { x0: 0.30, x1: 0.70, y0: 0.82, y1: 0.97 }),
       // 开场（playing 阶段树居中）诊断区域：
@@ -1326,6 +1328,24 @@ function treePixelsCheck(section, id, label, stats, { expectWarm = false, severi
  *   - 其它主题（冰蓝/红绿/极光）：不要求暖金，用亮部占比 + 很亮像素兜底。
  * 实测（旧版树体未渲染的 golden）：桌面区域 warm=0、bright=3.8%；树正常时 warm≈6.6%、bright≈21%。
  */
+/** 移动端测量辅助：统计某矩形带内“暖黄金色亮点”的像素包围盒（含少量光池金边，仅作尺寸/位置记录，不作硬断言）。 */
+function warmBandStats(img, { x0, y0, x1, y1 }, { lumaMin = 85 } = {}) {
+  if (!img || !img.data) return null;
+  const { width, height, data } = img;
+  let minX = Infinity; let minY = Infinity; let maxX = -1; let maxY = -1; let count = 0;
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y += 1) {
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x += 1) {
+      const i = (y * width + x) * 4;
+      const r = data[i]; const g = data[i + 1]; const b = data[i + 2];
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      if (luma > lumaMin && r > g * 1.04 && g > b * 1.05) {
+        count += 1;
+        if (x < minX) minX = x; if (y < minY) minY = y; if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+      }
+    }
+  }
+  return count ? { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, count } : { x: null, y: null, w: 0, h: 0, count: 0 };
+}
 function treeBodyCheck(section, id, label, stats, { expectWarm = true, mobile = false, severity = 'P0', minBright: minBrightOverride, minWarm: minWarmOverride } = {}) {
   if (!stats?.regions) { record(section, id, label, false, '无法解码截图/缺少区域统计', { severity }); return; }
   const region = mobile ? stats.regions.mobileTree : stats.regions.desktopTree;
@@ -1775,12 +1795,12 @@ async function runIntro() {
   const url = pageUrl({ quality: 'high', adaptive: '0' });
   report.parameters.intro = {
     url, width: 1280, height: 720, quality: 'high', adaptive: '0',
-    note: '自然播放测真实计时/skip/replay/finale；关键帧用 seekIntro(t,true) 定格后 captureScreenshot（screencast 帧到达滞后，不作时间标签）；16.8s 用自然 settled finale 静帧；截图输出 qa/intro-*.png',
+    note: '自然播放测真实计时/skip/replay/finale；关键帧用 seekIntro(t,true) 定格后 captureScreenshot（screencast 帧到达滞后，不作时间标签）；12.0s 用自然 settled finale 静帧；时间线 layout 9.0–11.4 / total 12.4；截图输出 qa/intro-*.png',
   };
   const seekTo = async (seconds) => {
     const r = await evaluate(`(() => { try { window.__XMAS__.seekIntro(${Number(seconds)}, true); return true; } catch (e) { return String((e && e.message) || e); } })()`);
     if (r !== true) throw new Error(`seekIntro(${seconds}) 失败：${r}`);
-    await sleep(seconds >= 14 ? 1200 : 300);
+    await sleep(seconds >= 9 ? 1200 : 300);
     return { state: await state(), ui: await getIntroUi() };
   };
 
@@ -1852,14 +1872,14 @@ async function runIntro() {
   const finalWall = finaleSample?.wall ?? NaN;
   const finalElapsed = finaleSample?.elapsed ?? NaN;
   const wallLag = finalWall - finalElapsed;
-  record(section, 'intro-timing', '自然开场按真实时间推进并在 ~16.4s 进入 finale（非 0.05 dt 钳制慢动作）',
-    Boolean(!timingStuck && finaleSample && finalWall >= 13.5 && finalWall <= 30 && finalElapsed >= 15.6 && finalElapsed <= 18.2 && wallLag <= 10),
+  record(section, 'intro-timing', '自然开场按真实时间推进并在 ~11.4s 进入 finale（压缩后 total 12.4s；非 0.05 dt 钳制慢动作）',
+    Boolean(!timingStuck && finaleSample && finalWall >= 8.8 && finalWall <= 26 && finalElapsed >= 10.5 && finalElapsed <= 13.0 && wallLag <= 10),
     `introStart→finale：wall=${fmt(finalWall)}s，introElapsed=${fmt(finalElapsed)}s（wall-elapsed=${fmt(wallLag)}s）；finalizing 首帧 wall=${fmt(finalizingSample?.wall)}s/elapsed=${fmt(finalizingSample?.elapsed)}；采样 ${samples.length}；末段 fps≈${samples.slice(-4).map((x) => fmt(x.fps)).join('/')}`);
-  if (Number.isFinite(finalWall) && finalWall > 22) {
-    observe(`intro 实测 wall=${fmt(finalWall)}s > 22s：SwiftShader 低帧率/并发负载下 rawDt 被钳到 0.25 会略慢（非 dt=0.05 型慢动作）；elapsed=${fmt(finalElapsed)}s`);
+  if (Number.isFinite(finalWall) && finalWall > 15) {
+    observe(`intro 实测 wall=${fmt(finalWall)}s > 15s：SwiftShader 低帧率/并发负载下 rawDt 被钳到 0.25 会略慢（非 dt=0.05 型慢动作）；elapsed=${fmt(finalElapsed)}s`);
   }
-  record(section, 'intro-finalizing', 'finalizing 阶段被时间线触发（layout>0 且 finalizing 早于 finale）',
-    Boolean(finalizingSample && finalizingSample.elapsed >= 13.5 && finalizingSample.elapsed <= 15.5 && (!finaleSample || finalizingSample.elapsed <= finaleSample.elapsed)),
+  record(section, 'intro-finalizing', 'finalizing 阶段被时间线触发（layout>0 且 finalizing 早于 finale；新时间线约 9.0s 起）',
+    Boolean(finalizingSample && finalizingSample.elapsed >= 8.7 && finalizingSample.elapsed <= 10.8 && (!finaleSample || finalizingSample.elapsed <= finaleSample.elapsed)),
     finalizingSample ? `finalizing: wall=${fmt(finalizingSample.wall)}s, elapsed=${fmt(finalizingSample.elapsed)}s, layout=${finalizingSample.layout}, offX=${finalizingSample.offX}` : '未采样到 finalizing 状态');
 
   /* ── 2) 自然开场各阶段 UI + finale 状态/布局/静帧 ── */
@@ -1874,7 +1894,7 @@ async function runIntro() {
       Boolean(mf.title?.visible && !mf.skip?.visible && !mf.replay?.visible && !mf.launcher?.visible && !mf.hint?.visible && !mf.corner?.visible && !mf.panelOpen && ms && ms.offX > 0.15 && ms.offX < 5.0),
       `layout=${ms?.layout}, treeOffsetX=${ms?.offX}, elapsed=${ms?.elapsed}；${uiSummary(mf)}`);
   } else {
-    observe('自然采样未捕获 finalizing 中间态（layout 0.35–0.92）；由 seek 定格 14.8s/15.6s 的断言覆盖');
+    observe('自然采样未捕获 finalizing 中间态（layout 0.35–0.92）；由 seek 定格 9.8s/10.6s 的断言覆盖');
   }
   const finaleOverlaps = overlapProblems(finaleUi, [['title', 'replay'], ['title', 'launcher'], ['replay', 'launcher'], ['title', 'hint'], ['title', 'corner'], ['hint', 'corner']]);
   const finaleWithin = ['title', 'h1', 'replay', 'launcher', 'hint', 'corner'].every((key) => !finaleUi?.[key]?.visible || inViewport(finaleUi[key].rect, 1280, 720, 3));
@@ -1892,13 +1912,13 @@ async function runIntro() {
   record(section, 'intro-finale-layout', '落款双栏：标题在左、树右移（标题右缘 < 树中心 64% 屏宽 - 40px）',
     Boolean(Number.isFinite(titleRight) && titleRight < 1280 * 0.64 - 40 && Math.abs(Number(finaleState?.treeOffsetX) - 4.9) <= 0.4),
     `title.x+w=${fmt(titleRight)}px，树中心≈${(1280 * 0.64).toFixed(0)}px，treeOffsetX=${fmt(finaleState?.treeOffsetX)}`);
-  const finaleShot = await capture('intro-17-16.8s-finale.png', {
+  const finaleShot = await capture('intro-17-12.0s-finale.png', {
     section, expected: { width: 1280, height: 720 },
-    meta: { introElapsed: Number(finaleState?.introElapsed ?? NaN), targetT: 16.8, phase: 'finale', captureMethod: 'Page.captureScreenshot(finale settled)' },
+    meta: { introElapsed: Number(finaleState?.introElapsed ?? NaN), targetT: 12.0, phase: 'finale', captureMethod: 'Page.captureScreenshot(finale settled)' },
   });
-  introFrameCheck(section, 'intro-finale-non-black', '16.8s finale 画面非全黑', finaleShot.stats);
-  treeBodyCheck(section, 'intro-finale-tree', '16.8s finale 树体已渲染且位于右侧（树冠区域暖金/亮部）', finaleShot.stats, { expectWarm: true });
-  regionCheck(section, 'intro-finale-greeting', '16.8s finale 左侧出现粒子祝福语（introGreeting 区域亮部/暖金启发式，配合目检）', finaleShot.stats?.regions?.introGreeting, { minBright: 0.015, minWarm: 0.006, severity: 'P1', regionName: 'introGreeting' });
+  introFrameCheck(section, 'intro-finale-non-black', '12.0s finale 画面非全黑', finaleShot.stats);
+  treeBodyCheck(section, 'intro-finale-tree', '12.0s finale 树体已渲染且位于右侧（树冠区域暖金/亮部）', finaleShot.stats, { expectWarm: true });
+  regionCheck(section, 'intro-finale-greeting', '12.0s finale 左侧出现粒子祝福语（introGreeting 区域亮部/暖金启发式，配合目检）', finaleShot.stats?.regions?.introGreeting, { minBright: 0.015, minWarm: 0.006, severity: 'P1', regionName: 'introGreeting' });
   recordClean(section, 'intro-natural-clean', '自然开场（加载→计时→finale 静帧）无 console.error / pageerror / 404 / 网络失败', loadMark);
 
   /* ── 3) 真实点击 replay → 真实点击 skip（playing→finale）→ 真实点击 replay 再入 playing ── */
@@ -1937,7 +1957,7 @@ async function runIntro() {
   }, { timeout: 6000 });
   record(section, 'intro-replay-after-skip', 'skip 后再次真实点击 replay：从 finale 重新开始 playing（标题隐藏、树回中、skip 出现）', Boolean(replay2.ok), `method=${replay2.method}, hit=${replay2.click?.hit || 'n/a'}, hitSelf=${replay2.click?.hitSelf}`);
 
-  /* ── 4) seekIntro 确定性关键帧（17 个定格 + 16.8 自然 settled finale） ── */
+  /* ── 4) seekIntro 确定性关键帧（16 个定格 + 12.0 自然 settled finale；新时间线 layout 9.0–11.4 / total 12.4） ── */
   const seekMark = mark();
   await evaluate(`window.__XMAS__.seekIntro(0.5, true)`);
   await sleep(300);
@@ -1949,8 +1969,8 @@ async function runIntro() {
     Boolean(seekFirst && seekFirst.introPaused === true && seekFirst.introPlaying === false && Math.abs(Number(seekFirst.introElapsed) - 0.5) <= 0.02 && seekFirstLater && Math.abs(Number(seekFirstLater.introElapsed) - Number(seekFirst.introElapsed)) <= 0.01 && seekFirstUi?.skip?.visible && !seekFirstUi?.title?.visible && !seekFirstUi?.replay?.visible && !seekFirstUi?.launcher?.visible && !seekFirstUi?.panelOpen),
     `state=${JSON.stringify({ elapsed: seekFirst?.introElapsed, mode: seekFirst?.introMode, playing: seekFirst?.introPlaying, paused: seekFirst?.introPaused })}；700ms 后 elapsed=${fmt(seekFirstLater?.introElapsed)}；ui: ${uiSummary(seekFirstUi)}`);
 
-  const seekTargets = INTRO_TARGETS.filter((target) => target.t !== 16.8);
-  const coverage = [{ t: 16.8, name: INTRO_TARGETS.find((x) => x.t === 16.8)?.name, actual: Number(finaleState?.introElapsed ?? NaN), delta: 0, source: 'natural settled finale' }];
+  const seekTargets = INTRO_TARGETS.filter((target) => target.t !== 12.0);
+  const coverage = [{ t: 12.0, name: INTRO_TARGETS.find((x) => x.t === 12.0)?.name, actual: Number(finaleState?.introElapsed ?? NaN), delta: 0, source: 'natural settled finale' }];
   const seekShots = [];
   for (const target of seekTargets) {
     const { state: s, ui: u } = await seekTo(target.t);
@@ -1960,21 +1980,26 @@ async function runIntro() {
     });
     seekShots.push({ target, state: s, ui: u, shot });
     coverage.push({ t: target.t, name: target.name, actual: Number(s?.introElapsed ?? NaN), delta: +(Number(s?.introElapsed ?? NaN) - target.t).toFixed(2), source: 'seekIntro' });
-    if (target.t === 14.8 || target.t === 15.6) {
+    if (target.t === 9.8 || target.t === 10.6) {
       const offOk = Number(s?.treeOffsetX) > 0.15 && Number(s?.treeOffsetX) < 4.95;
       const layoutMid = Number(s?.layoutProgress) > 0 && Number(s?.layoutProgress) < 1;
       record(section, `intro-finalizing-${target.t}`, `seek ${target.t}s（finalizing）：标题可见、skip/launcher/replay/hint/corner 隐藏、面板收起、layoutProgress∈(0,1)、树右移中`,
         Boolean(introModeOf(s) === 'finalizing' && layoutMid && offOk && u?.title?.visible && !u?.skip?.visible && !u?.replay?.visible && !u?.launcher?.visible && !u?.hint?.visible && !u?.corner?.visible && !u?.panelOpen),
         `state=${JSON.stringify({ mode: s?.introMode, elapsed: s?.introElapsed, layout: s?.layoutProgress, offX: s?.treeOffsetX, greet: s?.greetingProgress, playing: s?.introPlaying, paused: s?.introPaused })}；ui: ${uiSummary(u)}`);
     }
-    if ([0.5, 1.0, 2.2, 5.6, 7.2, 7.85, 10.0, 12.5].includes(target.t)) {
-      record(section, `intro-seek-state-${target.t}`, `seek ${target.t}s：introElapsed≈${target.t}、introPaused=true、introPlaying=false、mode=${target.t >= 14 ? 'finalizing' : 'playing'}`,
-        Boolean(s && s.introPaused === true && s.introPlaying === false && Math.abs(Number(s.introElapsed) - target.t) <= 0.03 && introModeOf(s) === (target.t >= 14 ? 'finalizing' : 'playing')),
+    if (target.t === 11.8) {
+      record(section, 'intro-seek-11.8-finale', 'seek 11.8s（layout 完成后）：introMode=finale、layout=1、offX≈4.9、greet=1、标题/launcher/replay/hint/corner 可见、skip 隐藏、面板收起、暂停态',
+        Boolean(introModeOf(s) === 'finale' && s?.introPaused === true && Number(s?.layoutProgress) >= 0.999 && Math.abs(Number(s?.treeOffsetX) - 4.9) <= 0.4 && Number(s?.greetingProgress) >= 0.999 && u?.title?.visible && !u?.skip?.visible && u?.replay?.visible && u?.launcher?.visible && u?.hint?.visible && u?.corner?.visible && !u?.panelOpen),
+        `state=${JSON.stringify({ elapsed: s?.introElapsed, mode: s?.introMode, paused: s?.introPaused, offX: s?.treeOffsetX, greet: s?.greetingProgress })}；ui: ${uiSummary(u)}`);
+    }
+    if ([0.5, 1.0, 2.2, 5.6, 7.2, 7.85, 8.4].includes(target.t)) {
+      record(section, `intro-seek-state-${target.t}`, `seek ${target.t}s：introElapsed≈${target.t}、introPaused=true、introPlaying=false、mode=playing`,
+        Boolean(s && s.introPaused === true && s.introPlaying === false && Math.abs(Number(s.introElapsed) - target.t) <= 0.03 && introModeOf(s) === 'playing'),
         `state=${JSON.stringify({ elapsed: s?.introElapsed, mode: s?.introMode, paused: s?.introPaused, offX: s?.treeOffsetX, greet: s?.greetingProgress })}`);
     }
   }
-  // 额外目检证据帧（不参与必需清单；对应参考视频关键阶段）
-  for (const t of [0.3, 2.6, 3.6, 4.1, 6.1, 7.5, 8.1, 14.9, 16.5]) {
+  // 额外目检证据帧（不参与必需清单；对应参考视频/新节奏关键阶段）
+  for (const t of [0.3, 2.6, 3.6, 4.1, 6.1, 7.5, 8.1, 9.5, 11.0]) {
     const { state: s } = await seekTo(t);
     await saveImage(`intro-extra-${t.toFixed(2)}s.png`, (await grab()).buffer, {
       section, expected: { width: 1280, height: 720 },
@@ -1993,23 +2018,23 @@ async function runIntro() {
   const missingFrames = coverage.filter((c) => !Number.isFinite(c.actual) || !Number.isFinite(c.delta));
   const maxDelta = coverage.reduce((acc, c) => Math.max(acc, Math.abs(Number(c.delta) || 0)), 0);
   const badDelta = coverage.filter((c) => Number.isFinite(c.delta) && Math.abs(c.delta) > 0.15);
-  record(section, 'intro-keyframe-coverage', '关键帧 17 张齐全（0.5–16.8s；16 张 seek 定格 + 16.8 自然 settled finale），seek 时间误差 ≤0.15s',
+  record(section, 'intro-keyframe-coverage', '关键帧 17 张齐全（0.5–12.0s；16 张 seek 定格 + 12.0 自然 settled finale），seek 时间误差 ≤0.15s',
     Boolean(missingFrames.length === 0 && badDelta.length === 0 && seekShots.length === 16),
     `覆盖 ${coverage.length - missingFrames.length}/${coverage.length}；最大 |Δ|=${maxDelta.toFixed(2)}s；明细：${coverage.map((c) => `${c.t}s→${Number.isFinite(c.actual) ? Number(c.actual).toFixed(2) + 's' : '缺失'}(${c.source})`).join(', ')}`);
 
   // 每帧非黑
   for (const target of INTRO_TARGETS) {
-    const stats = target.t === 16.8 ? finaleShot.stats : seekShots.find((x) => x.target.t === target.t)?.shot?.stats;
+    const stats = target.t === 12.0 ? finaleShot.stats : seekShots.find((x) => x.target.t === target.t)?.shot?.stats;
     introFrameCheck(section, `intro-frame-${target.key}`, `${target.t}s 关键帧（${target.phase}）非全黑`, stats);
   }
-  // 阶段内容启发式（seek 帧；区域阈值按 1280×720 high 实测校准）
-  const statsAt = (t) => (t === 16.8 ? finaleShot.stats : seekShots.find((x) => x.target.t === t)?.shot?.stats);
+  // 阶段内容启发式（seek 帧；区域阈值按 1280×720 high 实测校准；新时间线 layout 9.0–11.4）
+  const statsAt = (t) => (t === 12.0 ? finaleShot.stats : seekShots.find((x) => x.target.t === t)?.shot?.stats);
   const st05 = statsAt(0.5);
   const st10 = statsAt(1.0); const st16 = statsAt(1.6);
   const st22 = statsAt(2.2);
-  const st30 = statsAt(3.0); const st38 = statsAt(3.8); const st46 = statsAt(4.6);
-  const st56 = statsAt(5.6); const st72 = statsAt(7.2); const st785 = statsAt(7.85);
-  const st100 = statsAt(10.0); const st125 = statsAt(12.5);
+  const st34 = statsAt(3.4); const st42 = statsAt(4.2); const st48 = statsAt(4.8);
+  const st56 = statsAt(5.6); const st72 = statsAt(7.2); const st785 = statsAt(7.85); const st84 = statsAt(8.4);
+  const st118 = statsAt(11.8);
   record(section, 'intro-stage-early-orbit', '开场 0.5s 帧已有星轨/中心光核（参考/计划 0.5s 第一眼内容）',
     Boolean(st05 && st05.regions.introCenter.brightFrac >= 0.03 && st05.regions.introCenter.meanLuma >= 45),
     st05 ? `0.5s: introCenter bright=${(st05.regions.introCenter.brightFrac * 100).toFixed(1)}%, mean=${st05.regions.introCenter.meanLuma}（阈值 bright≥3%, mean≥45）；整帧 mean=${st05.meanLuma}，bright=${(st05.brightFrac * 100).toFixed(2)}%` : '缺少 0.5s 帧');
@@ -2019,18 +2044,18 @@ async function runIntro() {
   record(section, 'intro-stage-ground', '1.6–2.2s：地面蓝白光池/涟漪亮起（introGround 区域明显变亮）',
     Boolean(st22 && st22.regions.introGround.meanLuma >= 90 && st22.regions.introGround.brightFrac >= 0.5),
     `1.6s: ground mean=${st16?.regions?.introGround?.meanLuma} bright=${st16 ? (st16.regions.introGround.brightFrac * 100).toFixed(1) : '?'}%；2.2s: mean=${st22?.regions?.introGround?.meanLuma} bright=${st22 ? (st22.regions.introGround.brightFrac * 100).toFixed(1) : '?'}%`);
-  record(section, 'intro-stage-vortex', '3.0–4.6s：侧向粒子云/旋涡阶段有大量粒子（树冠中区亮部；弧线观感由目检判断）',
-    Boolean(st30 && st38 && st46 && st38.regions.introTree.brightFrac >= 0.12 && st46.regions.introTree.brightFrac >= 0.12 && st46.regions.introTree.meanLuma >= 45),
-    `3.0s: introTree bright=${st30 ? (st30.regions.introTree.brightFrac * 100).toFixed(1) : '?'}% mean=${st30?.regions?.introTree?.meanLuma}；3.8s: bright=${st38 ? (st38.regions.introTree.brightFrac * 100).toFixed(1) : '?'}% mean=${st38?.regions?.introTree?.meanLuma}；4.6s: bright=${st46 ? (st46.regions.introTree.brightFrac * 100).toFixed(1) : '?'}% mean=${st46?.regions?.introTree?.meanLuma}`);
+  record(section, 'intro-stage-vortex', '3.4–4.8s：侧向粒子云/旋涡阶段有大量粒子（树冠中区亮部；弧线观感由目检判断）',
+    Boolean(st34 && st42 && st48 && st42.regions.introTree.brightFrac >= 0.12 && st48.regions.introTree.brightFrac >= 0.12 && st48.regions.introTree.meanLuma >= 45),
+    `3.4s: introTree bright=${st34 ? (st34.regions.introTree.brightFrac * 100).toFixed(1) : '?'}% mean=${st34?.regions?.introTree?.meanLuma}；4.2s: bright=${st42 ? (st42.regions.introTree.brightFrac * 100).toFixed(1) : '?'}% mean=${st42?.regions?.introTree?.meanLuma}；4.8s: bright=${st48 ? (st48.regions.introTree.brightFrac * 100).toFixed(1) : '?'}% mean=${st48?.regions?.introTree?.meanLuma}`);
   record(section, 'intro-stage-tree-56', '5.6s：树体大部分成形（树冠区域亮部/暖金；聚拢提前到 3.2–6.8s 后应已可辨树形）',
     Boolean(st56 && st56.regions.introTree.brightFrac >= 0.6 && st56.regions.introTree.warmFrac >= 0.15),
     st56 ? `5.6s: introTree bright=${(st56.regions.introTree.brightFrac * 100).toFixed(1)}% warm=${(st56.regions.introTree.warmFrac * 100).toFixed(1)}% mean=${st56.regions.introTree.meanLuma}（阈值 bright≥60%, warm≥15%）` : '缺少 5.6s 帧');
   record(section, 'intro-stage-burst', '7.85s 爆闪峰值：明显亮于 7.2s（meanLuma ≥1.5×7.2s 且亮部 ≥35%）',
     Boolean(st785 && st72 && st785.meanLuma >= st72.meanLuma * 1.5 && st785.brightFrac >= 0.35),
     st785 ? `7.85s: meanLuma=${st785.meanLuma}（7.2s=${st72?.meanLuma}，${st72 ? (st785.meanLuma / st72.meanLuma).toFixed(2) : '?'}×），bright=${(st785.brightFrac * 100).toFixed(1)}%；center=${(st785.regions.introCenter.brightFrac * 100).toFixed(0)}%/mean ${st785.regions.introCenter.meanLuma}` : '缺少 7.85s 帧');
-  record(section, 'intro-stage-tree', '7.2s / 10.0s / 12.5s：树体成形并稳定展示（树冠区域暖金/亮部）',
-    Boolean(st72 && st100 && st125 && st72.regions.introTree.warmFrac >= 0.08 && st72.regions.introTree.brightFrac >= 0.35 && st100.regions.introTree.warmFrac >= 0.08 && st125.regions.introTree.warmFrac >= 0.08),
-    `7.2s: introTree warm=${st72 ? (st72.regions.introTree.warmFrac * 100).toFixed(1) : '?'}% bright=${st72 ? (st72.regions.introTree.brightFrac * 100).toFixed(1) : '?'}%；10.0s: warm=${st100 ? (st100.regions.introTree.warmFrac * 100).toFixed(1) : '?'}%；12.5s: warm=${st125 ? (st125.regions.introTree.warmFrac * 100).toFixed(1) : '?'}%`);
+  record(section, 'intro-stage-tree', '7.2s / 8.4s（居中成品展示）与 11.8s（落款完成）树体成形并稳定展示（树冠区域暖金/亮部）',
+    Boolean(st72 && st84 && st118 && st72.regions.introTree.warmFrac >= 0.08 && st72.regions.introTree.brightFrac >= 0.35 && st84.regions.introTree.warmFrac >= 0.08 && st118.regions.introTree.warmFrac >= 0.08 && st118.regions.introTree.brightFrac >= 0.30),
+    `7.2s: introTree warm=${st72 ? (st72.regions.introTree.warmFrac * 100).toFixed(1) : '?'}% bright=${st72 ? (st72.regions.introTree.brightFrac * 100).toFixed(1) : '?'}%；8.4s: warm=${st84 ? (st84.regions.introTree.warmFrac * 100).toFixed(1) : '?'}% bright=${st84 ? (st84.regions.introTree.brightFrac * 100).toFixed(1) : '?'}%；11.8s: warm=${st118 ? (st118.regions.introTree.warmFrac * 100).toFixed(1) : '?'}% bright=${st118 ? (st118.regions.introTree.brightFrac * 100).toFixed(1) : '?'}%`);
   recordClean(section, 'intro-seek-clean', 'replay/seek/关键帧采集过程无 console.error / pageerror / 404 / 网络失败', seekMark);
 
   /* ── 5) reduced-motion 直达 finale ── */
@@ -2091,13 +2116,22 @@ async function runIntro() {
   const mOverlaps = overlapProblems(mUi, [['title', 'replay'], ['title', 'launcher'], ['replay', 'launcher'], ['title', 'hint'], ['title', 'corner'], ['hint', 'corner']]);
   const mWithin = ['title', 'h1', 'replay', 'launcher', 'hint'].every((key) => !mUi?.[key]?.visible || inViewport(mUi[key].rect, 390, 844, 3));
   const mOverflow = Boolean(mUi?.scroll && mUi.scroll.htmlW <= 391 && mUi.scroll.htmlH <= 845 && mUi.scroll.bodyW <= 391 && mUi.scroll.bodyH <= 845);
-  record(section, 'mobile-intro-skip', '移动端真实触摸 #skip-intro：playing → finale（introSkipped=true；标题/launcher/replay/hint 出现、skip 隐藏、面板收起、树保持居中、祝福语完成）',
-    Boolean(mPreSkipUi?.skip?.visible && isIntroPlaying(mPreSkip) && mSkip.ok && mAfter && mFinal?.introComplete === true && mFinal?.introSkipped === true && introModeOf(mFinal) === 'finale' && mUi?.title?.visible && mUi?.h1?.visible && !mUi?.skip?.visible && mUi?.replay?.visible && mUi?.launcher?.visible && mUi?.hint?.visible && !mUi?.panelOpen && Math.abs(Number(mFinal?.treeOffsetX)) <= 0.1 && Number(mFinal?.greetingProgress) >= 0.999 && mSkipLatency <= 2.0),
+  record(section, 'mobile-intro-skip', '移动端真实触摸 #skip-intro：playing → finale（introSkipped=true；标题/launcher/replay/hint 出现、skip 隐藏、面板收起、树保持居中且更小（cameraDistance≈41.5）、祝福语完成）',
+    Boolean(mPreSkipUi?.skip?.visible && isIntroPlaying(mPreSkip) && mSkip.ok && mAfter && mFinal?.introComplete === true && mFinal?.introSkipped === true && introModeOf(mFinal) === 'finale' && mUi?.title?.visible && mUi?.h1?.visible && !mUi?.skip?.visible && mUi?.replay?.visible && mUi?.launcher?.visible && mUi?.hint?.visible && !mUi?.panelOpen && Math.abs(Number(mFinal?.treeOffsetX)) <= 0.1 && Number(mFinal?.greetingProgress) >= 0.999 && Number(mFinal?.cameraDistance) >= 39.5 && Number(mFinal?.cameraDistance) <= 44 && mSkipLatency <= 2.0),
     `preSkip: mode=${mPreSkip?.introMode}, elapsed=${fmt(mPreSkip?.introElapsed)}, skip=${mPreSkipUi?.skip?.visible}；skipClick: hit=${mSkip.hit || 'n/a'}, hitSelf=${mSkip.hitSelf}；延迟=${mSkipLatency.toFixed(2)}s；state=${snap(mFinal)}；ui: ${uiSummary(mUi)}`);
   record(section, 'mobile-intro-layout', '移动端 finale：标题/launcher/replay/hint 不重叠且在视口内、无滚动溢出；标题可读',
     Boolean(mWithin && mOverlaps.length === 0 && mOverflow && mUi?.h1?.visible),
     `overlaps=${mOverlaps.join(',') || '无'}；within=${mWithin}；overflowOk=${mOverflow}；rects: title=${JSON.stringify(mUi?.title?.rect)}, launcher=${JSON.stringify(mUi?.launcher?.rect)}, replay=${JSON.stringify(mUi?.replay?.rect)}, hint=${JSON.stringify(mUi?.hint?.rect)}, corner=${JSON.stringify(mUi?.corner?.rect)}`);
-  nonBlackCheck(section, 'mobile-intro-finale-non-black', '移动端 intro finale 画面非全黑', (await capture('mobile-intro-02-finale.png', { section, expected: { width: 390, height: 844 }, meta: { captureMethod: 'Page.captureScreenshot(mobile finale settled)' } })).stats);
+  const mFinalShot = await capture('mobile-intro-02-finale.png', { section, expected: { width: 390, height: 844 }, meta: { captureMethod: 'Page.captureScreenshot(mobile finale settled)' } });
+  nonBlackCheck(section, 'mobile-intro-finale-non-black', '移动端 intro finale 画面非全黑', mFinalShot.stats);
+  treeBodyCheck(section, 'mobile-intro-finale-tree', '移动端 intro finale 树体已渲染（居中；树冠区域暖金/亮部启发式）', mFinalShot.stats, { expectWarm: true, mobile: true });
+  record(section, 'mobile-intro-scale', '移动端 intro finale：相机距离≈41.5（fitWidth 13.2，树约缩小 10%）、树冠区域清晰、祝福语带暖金粒子存在',
+    Boolean(mFinal && Number(mFinal.cameraDistance) >= 39.5 && Number(mFinal.cameraDistance) <= 44 && mFinalShot.stats && mFinalShot.stats.regions.mobileTree.brightFrac >= 0.2 && mFinalShot.stats.regions.mobileGreeting.warmFrac >= 0.004),
+    `cameraDistance=${fmt(mFinal?.cameraDistance)}；mobileTree bright=${mFinalShot.stats ? (mFinalShot.stats.regions.mobileTree.brightFrac * 100).toFixed(1) : '?'}% warm=${mFinalShot.stats ? (mFinalShot.stats.regions.mobileTree.warmFrac * 100).toFixed(1) : '?'}%；mobileGreeting bright=${mFinalShot.stats ? (mFinalShot.stats.regions.mobileGreeting.brightFrac * 100).toFixed(2) : '?'}% warm=${mFinalShot.stats ? (mFinalShot.stats.regions.mobileGreeting.warmFrac * 100).toFixed(2) : '?'}%`);
+  regionCheck(section, 'mobile-intro-greeting-band', '移动端 intro finale 祝福语带（mobileGreeting）暖金粒子存在（区域含少量光池金边；可读性/尺寸以目检为准）', mFinalShot.stats?.regions?.mobileGreeting, { minBright: 0.2, minWarm: 0.004, severity: 'P2', regionName: 'mobileGreeting' });
+  const mFinalTreeBox = warmBandStats(mFinalShot.img, { x0: 60, y0: 120, x1: 330, y1: 665 });
+  const mFinalGreetBox = warmBandStats(mFinalShot.img, { x0: 70, y0: 655, x1: 320, y1: 800 });
+  observe(`移动端 intro finale 测量（近似）：cameraDistance=${fmt(mFinal?.cameraDistance)}；树区暖金包围盒≈${JSON.stringify(mFinalTreeBox)}（含装饰/光池上缘）；祝福语带暖金包围盒≈${JSON.stringify(mFinalGreetBox)}（含少量光池金边，仅记录）；greet=${fmt(mFinal?.greetingProgress)}，hint=${JSON.stringify(mUi?.hint?.rect)}，corner=${JSON.stringify(mUi?.corner?.rect)}`);
   recordClean(section, 'intro-mobile-clean', '移动端开场/跳过过程无 console.error / pageerror / 404 / 网络失败', mobileMark);
 
   // 还原桌面视口（供后续段）
@@ -2673,9 +2707,9 @@ async function runMobile() {
   const mState0 = await state();
   const mUi0 = await getIntroUi();
   states.mobileInitial = mState0;
-  record(section, 'mobile-intro0-finale', '移动端 ?intro=0 直达 finale：introComplete/introMode=finale/跳过标记；树居中 treeOffsetX≈0；祝福语 1；标题可见；面板收起',
-    Boolean(mState0 && mState0.introComplete === true && introModeOf(mState0) === 'finale' && mState0.introPlaying === false && mState0.introSkipped === true && Math.abs(Number(mState0.treeOffsetX)) <= 0.1 && Number(mState0.greetingProgress) >= 0.999 && Number(mState0.layoutProgress) >= 0.999 && mUi0?.title?.visible && !mUi0?.panelOpen),
-    `${snap(mState0)}；ui: ${uiSummary(mUi0)}`);
+  record(section, 'mobile-intro0-finale', '移动端 ?intro=0 直达 finale：introComplete/introMode=finale/跳过标记；树居中 treeOffsetX≈0；祝福语 1；标题可见；面板收起；fitWidth 13.2 下相机拉远（cameraDistance≈41.5，树约缩小 10%）',
+    Boolean(mState0 && mState0.introComplete === true && introModeOf(mState0) === 'finale' && mState0.introPlaying === false && mState0.introSkipped === true && Math.abs(Number(mState0.treeOffsetX)) <= 0.1 && Number(mState0.greetingProgress) >= 0.999 && Number(mState0.layoutProgress) >= 0.999 && Number(mState0.cameraDistance) >= 39.5 && Number(mState0.cameraDistance) <= 44 && mUi0?.title?.visible && !mUi0?.panelOpen),
+    `${snap(mState0)}；cameraDistance=${fmt(mState0?.cameraDistance)}；ui: ${uiSummary(mUi0)}`);
   const mOverlaps0 = overlapProblems(mUi0, [['title', 'replay'], ['title', 'launcher'], ['replay', 'launcher'], ['title', 'hint'], ['title', 'corner'], ['hint', 'corner']]);
   const mWithin0 = ['title', 'h1', 'replay', 'launcher', 'hint'].every((key) => !mUi0?.[key]?.visible || inViewport(mUi0[key].rect, 390, 844, 3));
   const mOverflow0 = Boolean(mUi0?.scroll && mUi0.scroll.htmlW <= 391 && mUi0.scroll.htmlH <= 845 && mUi0.scroll.bodyW <= 391 && mUi0.scroll.bodyH <= 845);
@@ -2705,6 +2739,13 @@ async function runMobile() {
   const goldenShot = await capture('mobile-golden.png', { section, expected: { width: 390, height: 844 }, meta: { captureMethod: 'Page.captureScreenshot(mobile finale, panel closed, autoRotate on)' } });
   nonBlackCheck(section, 'mobile-golden-non-black', '移动端 golden finale 画面非全黑', goldenShot.stats);
   treeBodyCheck(section, 'mobile-golden-tree', '移动端 golden finale 树体已渲染（居中；树冠区域暖金/亮部启发式）', goldenShot.stats, { expectWarm: true, mobile: true });
+  record(section, 'mobile-tree-scale', '移动端 tree 缩小：相机距离由旧版 ~37.4 拉远到 ~41.5（fitWidth 13.2，±0.8 容差）且树冠区域仍清晰',
+    Boolean(mState0 && Number(mState0.cameraDistance) >= 39.5 && Number(mState0.cameraDistance) <= 44 && goldenShot.stats && goldenShot.stats.regions.mobileTree.brightFrac >= 0.2 && goldenShot.stats.regions.mobileTree.warmFrac >= 0.05),
+    `cameraDistance=${fmt(mState0?.cameraDistance)}（旧版 37.40）；mobileTree bright=${goldenShot.stats ? (goldenShot.stats.regions.mobileTree.brightFrac * 100).toFixed(1) : '?'}% warm=${goldenShot.stats ? (goldenShot.stats.regions.mobileTree.warmFrac * 100).toFixed(1) : '?'}% mean=${goldenShot.stats?.regions?.mobileTree?.meanLuma}`);
+  regionCheck(section, 'mobile-golden-greeting', '移动端 finale 祝福语带（mobileGreeting 区域，x 0.26–0.74 / y 0.81–0.93）有暖金粒子（区域含少量光池金边，仅辅助；可读性/尺寸以目检与测量记录为准）', goldenShot.stats?.regions?.mobileGreeting, { minBright: 0.2, minWarm: 0.004, severity: 'P2', regionName: 'mobileGreeting' });
+  const mTreeBox = warmBandStats(goldenShot.img, { x0: 60, y0: 120, x1: 330, y1: 665 });
+  const mGreetBox = warmBandStats(goldenShot.img, { x0: 70, y0: 655, x1: 320, y1: 800 });
+  observe(`移动端 finale 测量（近似）：cameraDistance=${fmt(mState0?.cameraDistance)}；树区暖金包围盒≈${JSON.stringify(mTreeBox)}（含装饰/光池上缘）；祝福语带暖金包围盒≈${JSON.stringify(mGreetBox)}（含少量光池金边，仅记录）；hint=${JSON.stringify(mUi0?.hint?.rect)} corner=${JSON.stringify(mUi0?.corner?.rect)}`);
 
   /* 打开面板（触摸） */
   const mobileActLog = [];

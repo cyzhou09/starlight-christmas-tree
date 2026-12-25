@@ -313,12 +313,13 @@ try {
   await sleep(700);
   const mobileInfo = await evaluate(`(() => { const css = (sel) => { const el = document.querySelector(sel); if (!el) return 'missing'; const c = getComputedStyle(el); return c.visibility + '/' + c.display; }; return { title: css('.title'), launcher: css('#panel-launcher'), replay: css('#replay-intro'), skip: css('#skip-intro'), panelOpen: document.body.classList.contains('is-panel-open'), overflow: document.documentElement.scrollWidth - window.innerWidth, width: window.innerWidth }; })()`);
   check('移动端 finale 标题/按钮可见且无横向溢出', mobileInfo.title.startsWith('visible') && mobileInfo.launcher.startsWith('visible') && mobileInfo.replay.startsWith('visible') && mobileInfo.skip.startsWith('hidden') && !mobileInfo.panelOpen && mobileInfo.overflow <= 1, JSON.stringify(mobileInfo));
+  await shot('mobile-finale.png');
   await click('#panel-launcher');
   await waitFor(`document.body.classList.contains('is-panel-open')`, '移动端抽屉打开');
   await sleep(500);
   const drawer = await evaluate(`(() => { const p = document.getElementById('panel'); const c = getComputedStyle(p); return { open: document.body.classList.contains('is-panel-open'), visible: c.visibility + '/' + c.display, overflow: document.documentElement.scrollWidth - window.innerWidth }; })()`);
   check('移动端 launcher 打开抽屉', drawer.open && drawer.visible.startsWith('visible') && drawer.overflow <= 1, JSON.stringify(drawer));
-  await shot('mobile-finale.png');
+  await shot('mobile-drawer.png');
   await click('#panel-close');
   await waitFor(`!document.body.classList.contains('is-panel-open')`, '移动端抽屉关闭');
   check('移动端抽屉关闭', true);

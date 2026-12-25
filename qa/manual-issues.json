@@ -1,35 +1,35 @@
 {
   "reviewer": "qa-engineer",
-  "reviewedAt": "2026-12-25T16:25:00+08:00",
-  "method": "逐张 read_image 目检 2026-12-25 定稿版：开场 17 张关键帧 qa/intro-01…17 + 9 张额外目检帧 qa/intro-extra-*，desktop-hero/golden/ice/classic/aurora/panel-closed/panel-open/resize-1100x700/desktop-1920x1080/density-40/140、mobile-golden/mobile-panel、mobile-intro-01/02、intro-reduced-motion、low-quality、low-quality-panel、default-auto、desktop-loader、mobile-loader（Chrome 159 headless + SwiftShader；1280×720 / 1440×900 / 1100×700 / 1920×1080 / 390×844）",
-  "verdict": "P0/P1 视觉问题：无。开场 0.5s 已有 4 条倾斜椭圆星轨+中心光核，2.2s 金色多股光柱清晰，7.85s 爆闪峰值满屏金白且明显亮于前后，10–13s 成品树+星+地面光池稳定，14.8–16.4s 标题淡入+树右移+祝福语收束，16.8s finale 标题/粒子祝福语/树/光池/launcher/replay/hint/corner 同框且无重叠；基线 finale 构图（标题左、树右、祝福语左、面板收起、corner 可见）在 1280×720、1440×900、1920×1080 均成立，移动端 390×844 标题/launcher/replay/hint/corner 无重叠、无溢出。以下均为 P2 细节与调优建议，不影响验收。",
+  "reviewedAt": "2026-12-25T18:42:00+08:00",
+  "method": "逐张 read_image 目检 2026-12-25 18:30 冻结版（12.4s 时间线 + 手机树缩小/祝福语放大）：开场 17 张关键帧 qa/intro-01…17（0.5/1.0/1.6/2.2/2.8/3.4/4.2/4.8/5.6/6.4/7.2/7.85/8.4/9.8/10.6/11.8 + 12.0 自然 settled）+ 9 张额外帧 qa/intro-extra-*，desktop-hero/golden/ice/classic/aurora/panel-closed/panel-open/resize-1100x700/desktop-1920x1080/density-40/140、mobile-golden/mobile-panel、mobile-intro-01/02、intro-reduced-motion、low-quality(+panel)、default-auto、desktop-loader、mobile-loader（Chrome 159 headless + SwiftShader；1280×720 / 1440×900 / 1100×700 / 1920×1080 / 390×844）；另运行单文件离线版 `npm run test:single`（29/29；自然 finale introElapsed 11.57s）。",
+  "verdict": "P0/P1 视觉问题：无。压缩到 12.4s 后节奏更紧凑：爆闪 8.5s 结束→9.0s 即开始落款（标题立现、树右移、祝福语汇聚），11.4s finale、12.0s 完全落定；桌面落款构图/可读性与旧版一致，不再“树转完迟迟不出字”。手机版树由 cameraDistance 37.40→41.48（fitWidth 13.2）缩小约 10%，标题/树顶/两侧留白更舒展；祝福语窄屏放大（scale 0.70）+ 下移（Y -2.45）+ 提亮（uGain 1.18），两行明显更大，`Merry Christmas` 清晰度改善；与 hint(y=816)/corner(y=820) 不重叠、无溢出。仍保留 7 项非阻塞 P2：INTRO-03 由“偏小/难读”改善为“已放大提亮、但仍叠在地面光池高亮区、2026 仍偏淡”，继续保留 P2；其余同前。",
   "issues": [
     {
       "id": "INTRO-01",
       "severity": "P2",
       "status": "open",
-      "title": "开场 3.0–4.6s 的「绕核旋涡弧线」感仍弱于参考：静态帧更像左右帘幕/云团→漏斗，而不是清晰螺旋弧线",
-      "detail": "最终版改为 12 条流束（左右+前后）+更靠近中心的云团后，相比旧版明显更连续：3.0s 左右粒子帘幕、3.8s 中心开始填满、4.6s 已是完整粒子云/漏斗并向树位收束，4.1s 起中心不再空。但静态帧里仍难以辨认出成束的螺旋弧线（参考 3.0–4.2s 弧线很抢眼）；3.0/3.8s 仍有左右对称帘幕感。Lead 已确认按 P2 记录、不阻塞；如需再调可加 2–3 条更亮/更连续的弧线或提高弧率/交错。",
-      "evidence": ["qa/intro-05-3.0s-vortex.png", "qa/intro-06-3.8s-vortex.png", "qa/intro-07-4.6s-vortex.png", "qa/intro-extra-3.60s.png", "qa/intro-extra-4.10s.png"],
+      "title": "开场 3.4–4.8s 的「绕核旋涡弧线」感仍弱于参考：静态帧更像左右帘幕/云团→漏斗，而不是清晰螺旋弧线",
+      "detail": "最终版 12 条流束（左右+前后）+更靠近中心的云团后，相比旧版更连续：3.4s 粒子帘幕、4.2s 中心开始填满、4.8s 已是完整粒子云/漏斗并向树位收束。但静态帧里仍难辨认成束的螺旋弧线（参考 3.0–4.2s 弧线很抢眼）；3.4s 仍有较明显左右对称帘幕感。Lead 已确认按 P2 记录、不阻塞；新时间线（wave 2.2–7.15）下该阶段未变。",
+      "evidence": ["qa/intro-06-3.4s-vortex.png", "qa/intro-07-4.2s-vortex.png", "qa/intro-08-4.8s-vortex.png", "qa/intro-extra-3.60s.png", "qa/intro-extra-4.10s.png"],
       "recommendation": "可选：让 2–3 条主弧线亮度/半径与背景云团区分开，或把左右帘幕的对称性打散；不调也可交付。"
     },
     {
       "id": "INTRO-02",
       "severity": "P2",
       "status": "open",
-      "title": "地面光池在 9–17s 仍偏大偏亮：树底局部被光晕吞没",
-      "detail": "gain 降到 .52 后比上一版柔和、树底可辨（10/12.5s 树冠暖金占比约 11.5%，光池约 700px 宽），但 finale 里光池仍占下半屏较大面积，树最下层枝粒与光池边缘融在一起，视觉重心略被光池分走。参考视频也有较大的地面光池/光环，因此判为 P2 可接受；若还要一轮微调可再降到 .48 或略缩半径。",
-      "evidence": ["qa/intro-13-10.0s-showcase.png", "qa/intro-17-16.8s-finale.png", "qa/desktop-hero.png", "qa/desktop-golden.png"],
+      "title": "地面光池在成品展示/落款阶段（8.5–11.8s）仍偏大偏亮：树底局部被光晕吞没",
+      "detail": "gain .52 下比更早版本柔和、树底可辨（7.2/8.4s 树冠暖金约 11–12%，光池约 700px 宽），但 finale 里光池仍占下半屏较大面积，最下层枝粒与光池边缘融在一起，视觉重心略被光池分走。参考视频也有较大的地面光池/光环，因此判为 P2 可接受；若还要微调可降到 .48 或略缩半径。",
+      "evidence": ["qa/intro-11-7.2s-tree.png", "qa/intro-16-11.8s-finale.png", "qa/intro-17-12.0s-finale.png", "qa/desktop-hero.png", "qa/desktop-golden.png"],
       "recommendation": "可选：再降光池增益 ~8%（.52→.48）或半径 -5%；不改也可。"
     },
     {
       "id": "INTRO-03",
       "severity": "P2",
       "status": "open",
-      "title": "移动端 finale 的粒子祝福语落在光池/最下层粒子上，对比度偏低",
-      "detail": "390×844 finale 中「Merry Christmas / 2026」位于树下方约 y=700–745，正好叠在地面光池最亮区域与最下层枝粒/装饰球之间；仍可辨读，但明显比桌面版（左侧深色天空）弱，雪点与光池粒子也造成干扰。与 hint/corner 无重叠（hint y≈816、corner y≈820）。",
+      "title": "移动端 finale 祝福语已放大/提亮/下移，但仍叠在地面光池与光环高亮区上，2026 仍偏淡",
+      "detail": "冻结版 390×844：`cameraDistance=41.481`（旧 37.40），`narrowGreetingScale=0.70`（旧 0.52）、`narrowGreetingY=-2.45`（旧 -2.25）、窄屏 `uGain=1.18`。目检：两行明显更大，`Merry Christmas` 清晰度较旧版改善（更亮、字形更大）；`2026` 仍偏淡。位置约在 y≈695–755（x≈100–290），正好压在地面光池/光环亮部与最下层粒子上；`hint`(y=816) 与 `corner`(y=820) 未被遮挡（间隔约 60px），无溢出。`mobileGreeting` 区域（x 0.26–0.74 / y 0.81–0.93）bright≈71.9%、warm≈3.3%（含光池内缘）；暖金包围盒近似 242×100（含少量光池金边，仅作记录）。结论：**问题改善但未消除 → 保留 P2**；若想彻底解决，可再调整 `narrowGreetingY` 避开光池最亮带，或在 `ParticleGreeting` 窄屏加一层很淡的暗底/描边（需 Lead 再评估，当前不阻塞）。",
       "evidence": ["qa/mobile-golden.png", "qa/mobile-intro-02-finale.png"],
-      "recommendation": "可选：窄屏把祝福语上移到光池上沿之上（与树根留出更明显间距）或整体略抬亮/加一层柔和暗底；非阻塞。"
+      "recommendation": "可选：窄屏 `narrowGreetingY` 再微调（避开光池最亮带，注意与 hint 间距）或给窄屏祝福语加淡暗底/提高 uGain；不调也可交付。"
     },
     {
       "id": "VIS-01",
@@ -74,7 +74,7 @@
       "severity": "P0",
       "status": "resolved",
       "title": "树体/装饰球完全不可见（vertex shader 漏 gl_Position；花环 uniform 数组长度不一致）",
-      "detail": "首轮桌面 QA（12:01–12:06）截图只有星、星空、地面与雪；Lead 12:07 修复：补 gl_Position、统一 8 色 uniform 占位，随后树体正常。QA 已新增「树冠区域暖金/亮部」启发式避免被星芒/背景骗过；本期继续使用并在 finale 树右移后改用右侧树冠区域。",
+      "detail": "首轮桌面 QA（12:01–12:06）截图只有星、星空、地面与雪；Lead 12:07 修复：补 gl_Position、统一 8 色 uniform 占位，随后树体正常。QA 的树冠区域启发式在后续所有阶段保留。",
       "evidence": ["qa/desktop-hero.png", "qa/desktop-golden.png", "qa/qa-summary.md"]
     },
     {
@@ -106,16 +106,24 @@
       "severity": "P2",
       "status": "resolved",
       "title": "1280×720 finale 的 `.corner` 被旧媒体查询无条件隐藏",
-      "detail": "旧 CSS 在 (min-width:821px) and (max-height:740px) 无条件隐藏 .corner；ui-designer 已改为仅 body.is-panel-open 时隐藏。复核：1280×720 finale corner 可见（x≈1098,y≈700），1440×900 面板打开时隐藏、关闭后恢复；QA 已把 1280 finale 的 corner 纳入 intro-finale-ui 断言，1440 基线 desktop-finale-ui 也断言 corner 可见。",
-      "evidence": ["qa/intro-17-16.8s-finale.png", "qa/desktop-hero.png", "qa/desktop-panel-open.png"]
+      "detail": "旧 CSS 在 (min-width:821px) and (max-height:740px) 无条件隐藏 .corner；ui-designer 已改为仅 body.is-panel-open 时隐藏。复核：1280×720 finale corner 可见（1098,686,136×13），1440×900 面板打开时隐藏、关闭后恢复；已入断言。",
+      "evidence": ["qa/intro-17-12.0s-finale.png", "qa/desktop-hero.png", "qa/desktop-panel-open.png"]
     },
     {
       "id": "QA-R6",
       "severity": "P2",
       "status": "resolved",
       "title": "QA 方法：screencast 帧到达时间相对 wall/elapsed 滞后约 0.8–1.4s，曾造成开场相位误判",
-      "detail": "预演阶段用 Page.startScreencast 选帧时，帧在渲染后约 0.8–1.4s 才到达，按到达时间映射 introElapsed 会把 2.2s 帧误标为 2.17s 实际却约 1.4s；据此提出的 0.5s 空场 / 2.2s 无光柱 / 5.6s 无树 / 7.9s 无爆闪经 Lead 的 seek 复核均不成立，已在正式 QA 前撤回。正式 intro 段改为：自然播放测真实计时与 replay/skip，关键帧改用 Lead 新增的 window.__XMAS__.seekIntro(t,true) 定格（introPaused=true，introElapsed 与目标误差 0.00s）+ 16.8s 自然 settled finale 静帧；不再使用 screencast。",
+      "detail": "预演阶段按到达时间映射 introElapsed 会把 2.2s 帧误标为 2.17s（实际约 1.4s），据此提出的 0.5s 空场 / 2.2s 无光柱 / 5.6s 无树 / 7.9s 无爆闪经 seek 复核均不成立并已撤回。正式 QA 改为：自然播放测真实计时/skip/replay/finale，关键帧用 seekIntro(t,true) 定格（introPaused=true、introElapsed 与目标误差 0.00s）+ 12.0s 自然 settled finale；不再使用 screencast。",
       "evidence": ["qa/qa-report.json → checks intro-timing、intro-seek-*、intro-keyframe-coverage", "qa/qa-summary.md §1（方法与误报撤回说明；临时探针已清理）"]
+    },
+    {
+      "id": "QA-R7",
+      "severity": "P2",
+      "status": "resolved",
+      "title": "task-7：开场压缩到 12.4s、手机树缩小与祝福语放大后，harness 旧时间线/关键帧全部更新并回归",
+      "detail": "按冻结版时间线（layout 9.0–11.4 / total 12.4）重选 17 张关键帧（0.5…11.8 + 12.0 自然 settled），finalizing 取样改 9.8/10.6，自然计时阈值改 ~11.4s；移动端新增 cameraDistance≈41.5（树缩小）与 mobileGreeting 区域/暖金包围盒测量；全量 282 项通过（浏览器 239 + 静态 43），自然 intro wall 11.84s / elapsed 11.53s；单文件离线版 `npm run test:single` 29/29（自然 finale introElapsed 11.57s）。INTRO-03 保留（已改善：更大/更亮，仍叠光池、2026 偏淡）。",
+      "evidence": ["qa/qa-report.json", "qa/qa-summary.md", "qa/intro-14-9.8s-layout.png", "qa/intro-16-11.8s-finale.png", "qa/intro-17-12.0s-finale.png", "qa/mobile-golden.png"]
     }
   ]
 }

@@ -12,6 +12,7 @@ uniform float uTime;
 uniform float uPixelScale;
 uniform float uOpacity;
 uniform float uProgress;
+uniform float uGain;
 attribute float aSize;
 attribute float aPhase;
 attribute float aSpeed;
@@ -33,7 +34,7 @@ void main() {
   float twinkle = 0.78 + 0.22 * (0.5 + 0.5 * sin(uTime * aSpeed + aPhase));
   float reveal = smoothstep(0.0, 0.20, localProgress);
   gl_PointSize = clamp(aSize * uPixelScale / depth, 1.0, 34.0);
-  vBrightness = aBrightness * twinkle * uOpacity * reveal;
+  vBrightness = aBrightness * twinkle * uOpacity * reveal * uGain;
   gl_Position = projectionMatrix * mvPosition;
 }
 `;
@@ -155,6 +156,7 @@ export class ParticleGreeting {
         uPixelScale: { value: 1200 },
         uOpacity: { value: 0 },
         uProgress: { value: 0 },
+        uGain: { value: 1 },
         uColor: { value: new THREE.Color('#ffe6b3') },
       },
       vertexShader: VERTEX_SHADER,
@@ -184,11 +186,14 @@ export class ParticleGreeting {
       const y = targetY + (layout.wideGreetingYOffset ?? 0.35);
       this.group.position.set(x - 0.7 * (1 - this.progress), y - 0.12 * (1 - this.progress), 0);
       this.group.scale.setScalar(layout.wideGreetingScale ?? 0.92);
+      if (this.material) this.material.uniforms.uGain.value = 1.0;
     } else {
       // 手机竖屏：树保持居中；祝福语在树下方汇聚，与最下层枝粒留出间距。
-      const y = layout.narrowGreetingY ?? -2.25;
+      // 两行字放大后落在光池亮区上，适当提亮粒子以保证可读性。
+      const y = layout.narrowGreetingY ?? -2.45;
       this.group.position.set(0, lerp(y - 0.45, y, this.progress), 0);
-      this.group.scale.setScalar(layout.narrowGreetingScale ?? 0.52);
+      this.group.scale.setScalar(layout.narrowGreetingScale ?? 0.70);
+      if (this.material) this.material.uniforms.uGain.value = 1.18;
     }
   }
 

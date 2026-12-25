@@ -202,7 +202,7 @@ export const CONFIG = {
     elevation: 0.07,         // 初始俯视角（弧度，约 4°）
     targetYFactor: 0.585,    // 轨道目标高度 = baseY + height * factor
     fitHeight: 20.8,         // 画面需要容纳的竖直世界高度（含星芒余量）
-    fitWidth: 11.9,          // 竖屏时最小水平容纳宽度（树宽 + 留白）
+    fitWidth: 13.2,          // 竖屏时最小水平容纳宽度（树宽 + 留白）；较旧版 11.9 略放大，手机上的树相应缩小约 10%
     near: 0.1,
     far: 240,
     zoomMinFactor: 0.56,     // 最近可缩放到初始距离的 56%
@@ -306,8 +306,9 @@ export const CONFIG = {
       gather: [3.2, 6.8],      // 树粒子从种子位置收束成 7 层树形（4s 起即可见下缘轮廓）
       starIn: [5.75, 6.65],    // 树顶星淡入（树基本成形时点亮）
       burst: { start: 7.55, duration: 0.95, peak: 0.38 }, // 全屏粒子闪爆 + 闪屏 + 星芒爆发
-      layout: [14.0, 16.4],    // 树向右移、标题淡入、粒子祝福语在左侧汇聚
-      total: 18.0,             // 时间线总长；16.4s 落定后继续呼吸/旋转
+      // 爆闪 8.5s 结束后只短暂停留 0.5s 就进入落款，避免“树已转完却迟迟不出字”。
+      layout: [9.0, 11.4],     // 树向右移、标题淡入、粒子祝福语在左侧汇聚（2.4s）
+      total: 12.4,             // 时间线总长；11.4s 落定后继续呼吸/旋转
     },
     layout: {
       wideAspect: 1.18,        // 宽高比 ≥ 此值：标题左、树右的双栏落款
@@ -315,8 +316,9 @@ export const CONFIG = {
       wideGreetingX: -6.0,     // 宽屏粒子祝福语中心（世界 x；标题下方）
       wideGreetingYOffset: 0.35, // 宽屏祝福语中心相对相机目标点的高度偏移
       wideGreetingScale: 0.92,
-      narrowGreetingY: -2.25,  // 竖屏时祝福语在树下方（世界 y）
-      narrowGreetingScale: 0.52,
+      narrowGreetingY: -2.45,  // 竖屏时祝福语在树下方（世界 y；略降一点给放大的两行字留空间）
+      // 手机竖屏的祝福语比旧版略大（配合 fitWidth 略放大后，树变小、字更清楚）。
+      narrowGreetingScale: 0.70,
     },
     // 临时粒子数量（高画质基准）；medium / low 按 qualityScale 缩减。
     effects: {
