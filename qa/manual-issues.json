@@ -1,0 +1,121 @@
+{
+  "reviewer": "qa-engineer",
+  "reviewedAt": "2026-12-25T16:25:00+08:00",
+  "method": "逐张 read_image 目检 2026-12-25 定稿版：开场 17 张关键帧 qa/intro-01…17 + 9 张额外目检帧 qa/intro-extra-*，desktop-hero/golden/ice/classic/aurora/panel-closed/panel-open/resize-1100x700/desktop-1920x1080/density-40/140、mobile-golden/mobile-panel、mobile-intro-01/02、intro-reduced-motion、low-quality、low-quality-panel、default-auto、desktop-loader、mobile-loader（Chrome 159 headless + SwiftShader；1280×720 / 1440×900 / 1100×700 / 1920×1080 / 390×844）",
+  "verdict": "P0/P1 视觉问题：无。开场 0.5s 已有 4 条倾斜椭圆星轨+中心光核，2.2s 金色多股光柱清晰，7.85s 爆闪峰值满屏金白且明显亮于前后，10–13s 成品树+星+地面光池稳定，14.8–16.4s 标题淡入+树右移+祝福语收束，16.8s finale 标题/粒子祝福语/树/光池/launcher/replay/hint/corner 同框且无重叠；基线 finale 构图（标题左、树右、祝福语左、面板收起、corner 可见）在 1280×720、1440×900、1920×1080 均成立，移动端 390×844 标题/launcher/replay/hint/corner 无重叠、无溢出。以下均为 P2 细节与调优建议，不影响验收。",
+  "issues": [
+    {
+      "id": "INTRO-01",
+      "severity": "P2",
+      "status": "open",
+      "title": "开场 3.0–4.6s 的「绕核旋涡弧线」感仍弱于参考：静态帧更像左右帘幕/云团→漏斗，而不是清晰螺旋弧线",
+      "detail": "最终版改为 12 条流束（左右+前后）+更靠近中心的云团后，相比旧版明显更连续：3.0s 左右粒子帘幕、3.8s 中心开始填满、4.6s 已是完整粒子云/漏斗并向树位收束，4.1s 起中心不再空。但静态帧里仍难以辨认出成束的螺旋弧线（参考 3.0–4.2s 弧线很抢眼）；3.0/3.8s 仍有左右对称帘幕感。Lead 已确认按 P2 记录、不阻塞；如需再调可加 2–3 条更亮/更连续的弧线或提高弧率/交错。",
+      "evidence": ["qa/intro-05-3.0s-vortex.png", "qa/intro-06-3.8s-vortex.png", "qa/intro-07-4.6s-vortex.png", "qa/intro-extra-3.60s.png", "qa/intro-extra-4.10s.png"],
+      "recommendation": "可选：让 2–3 条主弧线亮度/半径与背景云团区分开，或把左右帘幕的对称性打散；不调也可交付。"
+    },
+    {
+      "id": "INTRO-02",
+      "severity": "P2",
+      "status": "open",
+      "title": "地面光池在 9–17s 仍偏大偏亮：树底局部被光晕吞没",
+      "detail": "gain 降到 .52 后比上一版柔和、树底可辨（10/12.5s 树冠暖金占比约 11.5%，光池约 700px 宽），但 finale 里光池仍占下半屏较大面积，树最下层枝粒与光池边缘融在一起，视觉重心略被光池分走。参考视频也有较大的地面光池/光环，因此判为 P2 可接受；若还要一轮微调可再降到 .48 或略缩半径。",
+      "evidence": ["qa/intro-13-10.0s-showcase.png", "qa/intro-17-16.8s-finale.png", "qa/desktop-hero.png", "qa/desktop-golden.png"],
+      "recommendation": "可选：再降光池增益 ~8%（.52→.48）或半径 -5%；不改也可。"
+    },
+    {
+      "id": "INTRO-03",
+      "severity": "P2",
+      "status": "open",
+      "title": "移动端 finale 的粒子祝福语落在光池/最下层粒子上，对比度偏低",
+      "detail": "390×844 finale 中「Merry Christmas / 2026」位于树下方约 y=700–745，正好叠在地面光池最亮区域与最下层枝粒/装饰球之间；仍可辨读，但明显比桌面版（左侧深色天空）弱，雪点与光池粒子也造成干扰。与 hint/corner 无重叠（hint y≈816、corner y≈820）。",
+      "evidence": ["qa/mobile-golden.png", "qa/mobile-intro-02-finale.png"],
+      "recommendation": "可选：窄屏把祝福语上移到光池上沿之上（与树根留出更明显间距）或整体略抬亮/加一层柔和暗底；非阻塞。"
+    },
+    {
+      "id": "VIS-01",
+      "severity": "P2",
+      "status": "open",
+      "title": "装饰球视觉权重略高：暖金主题里红绿球偏大偏多，轻微分走「暖金粒子树」的主体感",
+      "detail": "每套主题 44 颗装饰球，直径 0.34–0.52 世界单位（1440×900 下约 15–23px）；golden 截图中红绿球对比强、从底到顶分布较均匀，暖金光尘仍是主色但装饰球很抢眼。仍在契约「少量光泽装饰球」范畴内，不构成 P1；红绿经典主题不适用克制判断。",
+      "evidence": ["qa/desktop-golden.png", "qa/mobile-golden.png", "qa/desktop-1920x1080.png"],
+      "recommendation": "若还有一轮美术微调：装饰球直径 -10%~-15%，或把 golden 主题 ornaments 红/绿槽权重再降一点、金/象牙球略增。"
+    },
+    {
+      "id": "VIS-02",
+      "severity": "P2",
+      "status": "open",
+      "title": "背景中下部蓝紫雾略亮、略偏紫，离「深蓝近黑」有一点距离",
+      "detail": "夜空顶部/四角足够深，但画面中下部（约 y=50%–75%）的蓝紫雾带亮度较高，golden/classic 主题下树后背景偏亮偏紫；有空气感、不脏不花，但树体与背景的对比度可再高一点。1440×900 与 1920×1080 都可见；移动端树后同一片雾带更明显。当前可接受。",
+      "evidence": ["qa/desktop-golden.png", "qa/desktop-aurora.png", "qa/mobile-golden.png", "qa/desktop-1920x1080.png"],
+      "recommendation": "若再调：把 skyWarm/skyGlow 中下部强度再压 10%–15%，或降低紫色 aurora 对树后区域的混合。"
+    },
+    {
+      "id": "VIS-03",
+      "severity": "P2",
+      "status": "open",
+      "title": "树体 7 层可辨，但上三层之间的暗部间隙不够强，远看略接近锥形",
+      "detail": "底部 3–4 层裙摆外翻、枝梢参差与层间暗部较清楚；顶部三层因粒子密度低、装饰球少且星芒光晕覆盖，层间条状暗部不如底部明显；1440×900 静帧能数出约 6–7 层，1920×1080 更清楚。整体明确是分层圣诞树而非单圆锥，未达到 P1。",
+      "evidence": ["qa/desktop-golden.png", "qa/desktop-1920x1080.png", "qa/desktop-classic.png"],
+      "recommendation": "若再调：略增上层各层 drop/droop 与层间高度间隙，或让上层内部雾更暗。"
+    },
+    {
+      "id": "VIS-04",
+      "severity": "P2",
+      "status": "open",
+      "title": "雪点与近景大光斑略多，个别大光斑靠近树冠时会与树体光点混淆",
+      "detail": "1440×900 静帧中约 30+ 个明显雪点可见，整体氛围好、不过度；靠近树冠/树体中部的少数失焦大雪花（bokeh）在静帧里像额外的白色装饰光点；移动端雪点更密集一些。属于氛围取舍，不是缺陷级。",
+      "evidence": ["qa/desktop-golden.png", "qa/mobile-golden.png", "qa/desktop-1920x1080.png"],
+      "recommendation": "若再调：bokehChance 0.06→0.04 或略降 bokeh 不透明度/尺寸，雪量不变。"
+    }
+  ],
+  "resolvedDuringQA": [
+    {
+      "id": "QA-R1",
+      "severity": "P0",
+      "status": "resolved",
+      "title": "树体/装饰球完全不可见（vertex shader 漏 gl_Position；花环 uniform 数组长度不一致）",
+      "detail": "首轮桌面 QA（12:01–12:06）截图只有星、星空、地面与雪；Lead 12:07 修复：补 gl_Position、统一 8 色 uniform 占位，随后树体正常。QA 已新增「树冠区域暖金/亮部」启发式避免被星芒/背景骗过；本期继续使用并在 finale 树右移后改用右侧树冠区域。",
+      "evidence": ["qa/desktop-hero.png", "qa/desktop-golden.png", "qa/qa-summary.md"]
+    },
+    {
+      "id": "QA-R2",
+      "severity": "P1",
+      "status": "resolved",
+      "title": "desktop-title 误判：页面存在 loader h1 与主标题两个 h1，QA 取到了隐藏的 loader h1",
+      "detail": "UI 已将 loader 标题改为 <p role=heading>，整页仅一个 h1；QA 优先取 #ui h1。修复后 desktop/mobile 标题检查均通过（h1 可见、color=rgb(255,229,181)、字号 54/32px）。",
+      "evidence": ["qa/desktop-golden.png", "qa/mobile-golden.png"]
+    },
+    {
+      "id": "QA-R3",
+      "severity": "P1",
+      "status": "resolved",
+      "title": "panel-close / 面板开合被误判为「真实点击失败」——实为 QA verify 未轮询 + 340ms 离场过渡",
+      "detail": "真实鼠标/触摸点击其实已触发关闭；QA 原 verify 在点击后约 8ms 读取 panelState，此时面板处于 .is-panel-closing（340ms 离场），误判失败。已把 act() 验证改为 120ms 轮询；本期基线仍全部为真实 mouse/touch（desktop/mobile 段 pointer-controls 检查）。",
+      "evidence": ["qa/qa-report.json → checks desktop-panel-*、mobile-panel-*（attempts 字段）"]
+    },
+    {
+      "id": "QA-R4",
+      "severity": "P2",
+      "status": "resolved",
+      "title": "桌面初始面板在旧 CSS 下可能被 scrollIntoView 整体滚偏（harness 副作用）",
+      "detail": "QA locate() 已改为仅在目标被视口/滚动祖先裁切时 nearest 滚动，滑杆不再滚动面板；新 UI 下 #panel 状态即时、.panel__body 独立滚动。",
+      "evidence": ["qa/desktop-golden.png", "qa/mobile-panel.png"]
+    },
+    {
+      "id": "QA-R5",
+      "severity": "P2",
+      "status": "resolved",
+      "title": "1280×720 finale 的 `.corner` 被旧媒体查询无条件隐藏",
+      "detail": "旧 CSS 在 (min-width:821px) and (max-height:740px) 无条件隐藏 .corner；ui-designer 已改为仅 body.is-panel-open 时隐藏。复核：1280×720 finale corner 可见（x≈1098,y≈700），1440×900 面板打开时隐藏、关闭后恢复；QA 已把 1280 finale 的 corner 纳入 intro-finale-ui 断言，1440 基线 desktop-finale-ui 也断言 corner 可见。",
+      "evidence": ["qa/intro-17-16.8s-finale.png", "qa/desktop-hero.png", "qa/desktop-panel-open.png"]
+    },
+    {
+      "id": "QA-R6",
+      "severity": "P2",
+      "status": "resolved",
+      "title": "QA 方法：screencast 帧到达时间相对 wall/elapsed 滞后约 0.8–1.4s，曾造成开场相位误判",
+      "detail": "预演阶段用 Page.startScreencast 选帧时，帧在渲染后约 0.8–1.4s 才到达，按到达时间映射 introElapsed 会把 2.2s 帧误标为 2.17s 实际却约 1.4s；据此提出的 0.5s 空场 / 2.2s 无光柱 / 5.6s 无树 / 7.9s 无爆闪经 Lead 的 seek 复核均不成立，已在正式 QA 前撤回。正式 intro 段改为：自然播放测真实计时与 replay/skip，关键帧改用 Lead 新增的 window.__XMAS__.seekIntro(t,true) 定格（introPaused=true，introElapsed 与目标误差 0.00s）+ 16.8s 自然 settled finale 静帧；不再使用 screencast。",
+      "evidence": ["qa/qa-report.json → checks intro-timing、intro-seek-*、intro-keyframe-coverage", "qa/qa-summary.md §1（方法与误报撤回说明；临时探针已清理）"]
+    }
+  ]
+}

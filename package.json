@@ -1,0 +1,17 @@
+{
+  "name": "starlight-christmas-tree",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "星光粒子圣诞树 — 一棵由数万金白光尘、流光花环与树顶星芒组成的 3D 粒子圣诞树。Three.js + 自写 GLSL + 原生 ES Module，无构建步骤。",
+  "scripts": {
+    "start": "node serve.mjs",
+    "start:py": "python serve.py",
+    "dev": "node serve.mjs",
+    "qa": "node tests/browser-qa.mjs",
+    "check": "node tests/static-check.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

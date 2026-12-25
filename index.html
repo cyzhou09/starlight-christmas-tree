@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="golden">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>星光粒子圣诞树 · Starlight Christmas Tree</title>
+  <meta name="description" content="一棵由数万光尘聚成的圣诞树，在深蓝星夜里缓缓旋转。拖动旋转、滚轮缩放，切换四种冬夜主题。" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#03050d" />
+  <!-- 内联 SVG favicon：不请求外部资源，也避免 /favicon.ico 404 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23030714'/%3E%3Cpath d='M32 8 38.2 23.6 55 24.4 42 35 46.4 51.2 32 42 17.6 51.2 22 35 9 24.4 25.8 23.6Z' fill='%23f2cf96'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/main.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="is-loading">
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       WebGL 场景画布：全屏 fixed，位于所有 UI 之下
+       ═══════════════════════════════════════════════════════════════════ -->
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       加载遮罩（由 createUI 的 setProgress / finishLoading / failLoading 驱动）
+       ═══════════════════════════════════════════════════════════════════ -->
+  <section id="loader" aria-label="正在点亮星光粒子圣诞树" aria-busy="true">
+    <div class="loader__sky" aria-hidden="true">
+      <span class="loader__nebula"></span>
+      <span class="loader__stars"></span>
+      <span class="loader__stars loader__stars--far"></span>
+    </div>
+
+    <div class="loader__content">
+      <div class="loader__emblem" aria-hidden="true">
+        <span class="loader__orbit loader__orbit--outer"></span>
+        <span class="loader__orbit loader__orbit--inner"></span>
+        <span class="loader__spark loader__spark--a"></span>
+        <span class="loader__spark loader__spark--b"></span>
+        <span class="loader__spark loader__spark--c"></span>
+        <svg class="loader__star" viewBox="0 0 160 160" fill="none" focusable="false">
+          <defs>
+            <radialGradient id="lx-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff6df" stop-opacity=".85" />
+              <stop offset="32%" stop-color="#ffd88f" stop-opacity=".32" />
+              <stop offset="100%" stop-color="#ffd88f" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="lx-star" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffdf3" />
+              <stop offset="48%" stop-color="#ffe2a6" />
+              <stop offset="100%" stop-color="#eab25e" />
+            </linearGradient>
+            <linearGradient id="lx-ray-v" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffe7b8" stop-opacity="0" />
+              <stop offset="50%" stop-color="#ffe7b8" stop-opacity=".85" />
+              <stop offset="100%" stop-color="#ffe7b8" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="lx-ray-h" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffe7b8" stop-opacity="0" />
+              <stop offset="50%" stop-color="#ffe7b8" stop-opacity=".85" />
+              <stop offset="100%" stop-color="#ffe7b8" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="80" cy="82" r="76" fill="url(#lx-halo)" opacity=".55" />
+          <!-- 四向长星芒 -->
+          <rect x="79.2" y="4" width="1.6" height="50" fill="url(#lx-ray-v)" opacity=".9" />
+          <rect x="79.2" y="110" width="1.6" height="46" fill="url(#lx-ray-v)" opacity=".9" />
+          <rect x="6" y="81.2" width="44" height="1.6" fill="url(#lx-ray-h)" opacity=".8" />
+          <rect x="110" y="81.2" width="44" height="1.6" fill="url(#lx-ray-h)" opacity=".8" />
+          <!-- 斜向短芒 -->
+          <path d="M105 57 125 37M55 57 35 37M105 106 125 126M55 106 35 126" stroke="#ffe3ae" stroke-width="1.1" stroke-linecap="round" opacity=".34" />
+          <!-- 五角星 -->
+          <path d="M80 54 86.76 72.7 106.63 73.35 90.94 85.55 96.46 104.65 80 93.5 63.54 104.65 69.06 85.55 53.37 73.35 73.24 72.7Z" fill="url(#lx-star)" />
+          <circle cx="80" cy="82" r="2.4" fill="#fffdf6" opacity=".95" />
+        </svg>
+      </div>
+
+      <p class="loader__eyebrow"><span class="loader__rule" aria-hidden="true"></span>MERRY CHRISTMAS<span class="loader__rule" aria-hidden="true"></span></p>
+      <!-- 注意：这里刻意不用 <h1>，保证整页只有主标题一个 h1（对屏幕阅读器与 QA 都更清晰） -->
+      <p class="loader__title" role="heading" aria-level="1">星光粒子圣诞树</p>
+      <p class="loader__en">A Christmas Tree of Stardust</p>
+
+      <div class="loader__progress-wrap">
+        <p id="loader-label" class="loader__label" aria-live="polite">正在点亮冬夜的星光</p>
+        <div id="loader-progress" class="loader__progress" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="loader-fill" class="loader__fill"></div>
+        </div>
+        <div class="loader__meta">
+          <span class="loader__meta-en">LIGHTING THE NIGHT</span>
+          <span id="loader-percent" class="loader__percent">0%</span>
+        </div>
+      </div>
+
+      <div id="loader-error" class="loader__error" role="alert" hidden>
+        <p class="loader__error-title">星夜未能点亮</p>
+        <p id="loader-error-text" class="loader__error-text"></p>
+      </div>
+
+      <noscript>
+        <p class="loader__noscript">请启用 JavaScript，星夜才能被点亮。</p>
+      </noscript>
+    </div>
+
+    <p class="loader__foot" aria-hidden="true">STARLIGHT ATELIER <span>·</span> 2026</p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       主 UI：容器整体 pointer-events:none；只有交互元素重新开启
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="ui" inert>
+    <div class="ui__veil" aria-hidden="true"></div>
+
+    <!-- ── 左上：标题区 ─────────────────────────────────────────────── -->
+    <header class="title">
+      <p class="title__eyebrow reveal" style="--reveal-delay:.22s">
+        <svg class="spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5C12.6 8.6 15.4 11.4 21.5 12C15.4 12.6 12.6 15.4 12 21.5C11.4 15.4 8.6 12.6 2.5 12C8.6 11.4 11.4 8.6 12 2.5Z" fill="currentColor"/></svg>
+        <span>MERRY CHRISTMAS</span>
+        <span class="title__eyebrow-line" aria-hidden="true"></span>
+      </p>
+      <h1 class="title__name reveal" style="--reveal-delay:.32s">星光粒子圣诞树</h1>
+      <p class="title__en reveal" style="--reveal-delay:.42s">A Christmas Tree of Stardust</p>
+      <div class="title__meta reveal" style="--reveal-delay:.5s">
+        <span class="title__rule" aria-hidden="true"></span>
+        <svg class="spark title__meta-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5C12.6 8.6 15.4 11.4 21.5 12C15.4 12.6 12.6 15.4 12 21.5C11.4 15.4 8.6 12.6 2.5 12C8.6 11.4 11.4 8.6 12 2.5Z" fill="currentColor"/></svg>
+        <p class="title__sub">愿这一树星辉，落在你的冬夜里</p>
+      </div>
+    </header>
+
+    <!-- ── 右上：面板入口（面板收起时显示） ────────────────────────── -->
+    <button id="panel-launcher" type="button" aria-controls="panel" aria-expanded="false" aria-label="打开星愿控制台">
+      <svg class="launcher__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M4 7h7M15 7h5M4 12h3M11 12h9M4 17h9M17 17h3" />
+        <circle cx="13" cy="7" r="1.8" fill="currentColor" stroke="none" />
+        <circle cx="9" cy="12" r="1.8" fill="currentColor" stroke="none" />
+        <circle cx="15" cy="17" r="1.8" fill="currentColor" stroke="none" />
+      </svg>
+      <span class="launcher__text">控制台</span>
+      <span class="launcher__en" aria-hidden="true">ATELIER</span>
+    </button>
+    <button id="replay-intro" type="button" aria-label="重播圣诞树开场动画" title="重播开场动画">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M4.7 10a7.6 7.6 0 1 1-.2 4.8M4.2 4.7v5.8H10" />
+      </svg>
+    </button>
+    <!-- 开场播放时右上角只显示「跳过开场」；finale 后由 launcher + replay 接管 -->
+    <button id="skip-intro" type="button" aria-label="跳过开场动画" inert>
+      <svg class="skip-intro__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M5.2 6.2 11.4 12l-6.2 5.8M12.4 6.2 18.6 12l-6.2 5.8" />
+        <path d="M19.4 6.4v11.2" />
+      </svg>
+      <span class="skip-intro__label">跳过开场</span>
+      <span class="skip-intro__en" aria-hidden="true">SKIP</span>
+    </button>
+
+    <!-- 移动端抽屉遮罩 -->
+    <div id="panel-backdrop" aria-hidden="true"></div>
+
+    <!-- ── 右上：星愿控制台 ─────────────────────────────────────────── -->
+    <aside id="panel" aria-label="星愿控制台" aria-hidden="true" inert>
+      <!-- #panel 只负责定位与“开/合”状态（计算样式即时可见）；
+           玻璃质感与开合动画在 .panel__surface 上，避免过渡期间状态读数滞后 -->
+      <div class="panel__surface">
+        <div class="panel__grab" aria-hidden="true"></div>
+
+        <header class="panel__head">
+          <div class="panel__head-copy">
+            <p class="panel__eyebrow">
+              <svg class="spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5C12.6 8.6 15.4 11.4 21.5 12C15.4 12.6 12.6 15.4 12 21.5C11.4 15.4 8.6 12.6 2.5 12C8.6 11.4 11.4 8.6 12 2.5Z" fill="currentColor"/></svg>
+              <span>ATELIER</span>
+            </p>
+            <h2 class="panel__title">星愿控制台</h2>
+          </div>
+          <div class="panel__head-side">
+            <span class="panel__esc" aria-hidden="true">ESC</span>
+            <button type="button" id="panel-close" class="icon-btn" aria-label="收起控制面板" aria-controls="panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+                <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="panel__body" id="panel-body">
+          <!-- 01 光尘 -->
+          <section class="panel__section" aria-labelledby="sec-light">
+            <div class="section-head">
+              <h3 class="section-title" id="sec-light">光尘 <span class="section-en">LIGHT</span></h3>
+              <span class="section-num" aria-hidden="true">01</span>
+            </div>
+            <div class="field">
+              <div class="field__head">
+                <label class="field__label" for="density">粒子密度</label>
+                <span class="field__value" id="density-value">100%</span>
+              </div>
+              <input class="range" id="density" type="range" min="35" max="150" step="5" value="100" aria-describedby="density-count" />
+              <div class="field__foot">
+                <span class="field__count" id="density-count">约 25,700 粒光尘</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 律动 -->
+          <section class="panel__section" aria-labelledby="sec-motion">
+            <div class="section-head">
+              <h3 class="section-title" id="sec-motion">律动 <span class="section-en">MOTION</span></h3>
+              <span class="section-num" aria-hidden="true">02</span>
+            </div>
+            <div class="switch-row">
+              <label class="switch-copy" for="auto-rotate">
+                <span class="switch-name">自动旋转</span>
+                <span class="switch-en">AUTO ROTATE</span>
+              </label>
+              <label class="switch" for="auto-rotate">
+                <input class="switch__input" id="auto-rotate" type="checkbox" checked />
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+              </label>
+            </div>
+            <div class="field field--speed" id="speed-field">
+              <div class="field__head">
+                <label class="field__label" for="rotate-speed">旋转速度</label>
+                <span class="field__value" id="rotate-speed-value">34%</span>
+              </div>
+              <input class="range" id="rotate-speed" type="range" min="0" max="100" step="1" value="34" />
+              <p class="field__hint" id="rotate-speed-hint" hidden>自动旋转已暂停，开启后生效</p>
+            </div>
+          </section>
+
+          <!-- 03 光感 -->
+          <section class="panel__section" aria-labelledby="sec-glow">
+            <div class="section-head">
+              <h3 class="section-title" id="sec-glow">光感 <span class="section-en">GLOW</span></h3>
+              <span class="section-num" aria-hidden="true">03</span>
+            </div>
+            <div class="field">
+              <div class="field__head">
+                <label class="field__label" for="twinkle">闪烁强度</label>
+                <span class="field__value" id="twinkle-value">65%</span>
+              </div>
+              <input class="range" id="twinkle" type="range" min="0" max="100" step="1" value="65" />
+            </div>
+            <div class="field">
+              <div class="field__head">
+                <label class="field__label" for="bloom">辉光强度</label>
+                <span class="field__value" id="bloom-value">50%</span>
+              </div>
+              <input class="range" id="bloom" type="range" min="0" max="100" step="1" value="50" />
+            </div>
+          </section>
+
+          <!-- 04 主题 -->
+          <section class="panel__section" aria-labelledby="sec-theme">
+            <div class="section-head">
+              <h3 class="section-title" id="sec-theme">主题 <span class="section-en">PALETTE</span></h3>
+              <span class="section-num" aria-hidden="true">04</span>
+            </div>
+            <div id="themes" class="themes" role="group" aria-label="色彩主题"></div>
+            <p class="theme-hint" id="theme-hint"></p>
+          </section>
+
+          <!-- 05 氛围 -->
+          <section class="panel__section" aria-labelledby="sec-ambience">
+            <div class="section-head">
+              <h3 class="section-title" id="sec-ambience">氛围 <span class="section-en">AMBIENCE</span></h3>
+              <span class="section-num" aria-hidden="true">05</span>
+            </div>
+            <div class="switch-row">
+              <label class="switch-copy" for="snow">
+                <span class="switch-name">飘雪</span>
+                <span class="switch-en">SNOWFALL</span>
+              </label>
+              <label class="switch" for="snow">
+                <input class="switch__input" id="snow" type="checkbox" checked />
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+              </label>
+            </div>
+          </section>
+
+          <footer class="panel__foot">
+            <button type="button" id="reset-view" class="btn-reset">
+              <svg class="btn-reset__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="4.4" />
+                <path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21" />
+                <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+              </svg>
+              <span class="btn-reset__label">复位视角</span>
+              <span class="btn-reset__en" aria-hidden="true">RESET</span>
+            </button>
+            <span id="quality-badge" class="quality-badge" hidden>轻量模式</span>
+          </footer>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── 底部提示与角标（不拦截 canvas 交互） ─────────────────────── -->
+    <p class="hint reveal" style="--reveal-delay:.68s">
+      <span class="hint__item hint__item--desktop">
+        <svg class="hint__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <rect x="7.5" y="3" width="9" height="18" rx="4.5" />
+          <path d="M12 6.8v3.4" />
+        </svg>
+        <span>拖动旋转<i class="hint__dot" aria-hidden="true">·</i>滚轮缩放</span>
+      </span>
+      <span class="hint__item hint__item--mobile">
+        <svg class="spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5C12.6 8.6 15.4 11.4 21.5 12C15.4 12.6 12.6 15.4 12 21.5C11.4 15.4 8.6 12.6 2.5 12C8.6 11.4 11.4 8.6 12 2.5Z" fill="currentColor"/></svg>
+        <span>单指旋转<i class="hint__dot" aria-hidden="true">·</i>双指缩放</span>
+      </span>
+    </p>
+    <p class="corner reveal" style="--reveal-delay:.78s" aria-hidden="true">
+      <svg class="spark" viewBox="0 0 24 24" focusable="false"><path d="M12 2.5C12.6 8.6 15.4 11.4 21.5 12C15.4 12.6 12.6 15.4 12 21.5C11.4 15.4 8.6 12.6 2.5 12C8.6 11.4 11.4 8.6 12 2.5Z" fill="currentColor"/></svg>
+      <span>STARLIGHT <i aria-hidden="true">·</i> 2026</span>
+    </p>
+
+    <!-- 轻提示（showToast） -->
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       启动失败兜底（纯 classic inline 脚本，无依赖；classic 先于 module 执行）
+       -----------------------------------------------------------------
+       · 若 src/main.js（或其模块图）加载失败，或 10s 后模块连 load/error 都没有，
+         在 loader 内显示可操作的错误提示，避免页面停在 0% 没有任何反馈；
+       · 典型场景：Windows 上 `python -m http.server` 会把 .js 当 text/plain 返回，
+         浏览器拒绝加载 ES Module。此时请改用项目自带的 `python serve.py`
+         （或 `node serve.mjs`）启动；
+       · 与 ControlPanel 的 failLoading 不冲突：已有 is-error / is-loaded /
+         loader 已隐藏 / window.__XMAS__ 已存在时一律不处理；
+       · 只有“模块脚本连 load 都没触发”才走超时兜底，main.js 已开始慢速构建
+         场景时不会误报（那类错误由 main.js 自己的 try/catch + failLoading 负责）。
+       ═══════════════════════════════════════════════════════════════════ -->
+  <script>
+    (function () {
+      'use strict';
+      var FALLBACK_MESSAGE =
+        '本地服务器把 .js 文件当作纯文本返回，浏览器因此无法加载模块。' +
+        'Windows 上请改用项目自带的 python serve.py（或 node serve.mjs）启动，' +
+        '然后访问 localhost:8000（或你启动时使用的端口）。';
+      var RESOURCE_MESSAGE =
+        '页面资源未能完整加载，星夜暂时无法点亮。请确认通过本地服务器访问并刷新重试；' +
+        'Windows 上建议使用项目自带的 python serve.py（或 node serve.mjs）启动。';
+      var TIMEOUT_MS = 10000;
+      var mainScript = document.querySelector('script[type="module"][src*="src/main.js"]');
+      var moduleLoaded = false;
+      var shown = false;
+      var timer = 0;
+
+      function isBusyLoading() {
+        if (window.__XMAS__) return false;
+        var loader = document.getElementById('loader');
+        if (!loader) return false;
+        if (loader.hidden) return false;
+        if (loader.classList.contains('is-loaded') || loader.classList.contains('is-error')) return false;
+        if (document.body && !document.body.classList.contains('is-loading')) return false;
+        return true;
+      }
+
+      function showFallback(reason) {
+        if (shown || !isBusyLoading()) return;
+        shown = true;
+        window.clearTimeout(timer);
+        var loader = document.getElementById('loader');
+        var errorBox = document.getElementById('loader-error');
+        var errorText = document.getElementById('loader-error-text');
+        var label = document.getElementById('loader-label');
+        if (loader) {
+          loader.classList.add('is-error');
+          loader.hidden = false;
+          loader.removeAttribute('aria-hidden');
+          loader.setAttribute('aria-busy', 'false');
+        }
+        if (errorBox) errorBox.hidden = false;
+        if (errorText) errorText.textContent = reason === 'resource' ? RESOURCE_MESSAGE : FALLBACK_MESSAGE;
+        if (label) label.textContent = '星夜未能点亮';
+        try {
+          document.documentElement.setAttribute('data-boot-module', 'error-' + reason);
+        } catch (e) { /* ignore */ }
+      }
+
+      function onResourceError(event) {
+        var target = event && event.target;
+        if (!target || target === window) return;
+        var tag = target.tagName ? String(target.tagName).toUpperCase() : '';
+        if (tag === 'SCRIPT') {
+          var src = target.getAttribute('src') || '';
+          if (target === mainScript || /src\/main\.js(?:[?#]|$)/.test(src)) showFallback('script');
+          return;
+        }
+        if (tag === 'LINK' || tag === 'IMG' || tag === 'VIDEO' || tag === 'AUDIO' || tag === 'SOURCE') {
+          showFallback('resource');
+        }
+      }
+
+      window.addEventListener('error', onResourceError, true);
+
+      if (mainScript) {
+        mainScript.addEventListener('load', function () {
+          moduleLoaded = true;
+          window.clearTimeout(timer);
+          try {
+            document.documentElement.setAttribute('data-boot-module', 'ok');
+          } catch (e) { /* ignore */ }
+        });
+        mainScript.addEventListener('error', function () {
+          showFallback('script');
+        });
+      }
+
+      timer = window.setTimeout(function () {
+        // 模块脚本成功 load 后不再走超时兜底：场景构建慢（如 SwiftShader）交给 main.js 自己处理
+        if (!moduleLoaded && !window.__XMAS__) showFallback('timeout');
+      }, TIMEOUT_MS);
+    })();
+  </script>
+</body>
+</html>

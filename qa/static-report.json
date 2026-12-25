@@ -1,0 +1,473 @@
+{
+  "kind": "static-check",
+  "generatedAt": "2026-12-25T08:27:12.698Z",
+  "root": "G:\\Software\\Temp\\DeepSeekHarness\\Test\\christmas-particle-tree",
+  "ok": true,
+  "summary": {
+    "total": 43,
+    "passed": 43,
+    "failed": 0,
+    "blockingFailures": [],
+    "bySeverity": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0
+    }
+  },
+  "checks": [
+    {
+      "id": "file:index.html",
+      "name": "文件存在：index.html（页面入口）",
+      "ok": true,
+      "severity": "P0",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:styles/main.css",
+      "name": "文件存在：styles/main.css（主样式）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:src/main.js",
+      "name": "文件存在：src/main.js（总装脚本）",
+      "ok": true,
+      "severity": "P0",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:src/config.js",
+      "name": "文件存在：src/config.js（全局配置）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:src/themes.js",
+      "name": "文件存在：src/themes.js（主题配置）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:vendor/three/three.module.js",
+      "name": "文件存在：vendor/three/three.module.js（本地 three.js）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:serve.mjs",
+      "name": "文件存在：serve.mjs（Node 静态服务器）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:serve.py",
+      "name": "文件存在：serve.py（Python 静态服务器（Windows 友好 MIME））",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:package.json",
+      "name": "文件存在：package.json（包描述）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "file:start.bat",
+      "name": "文件存在：start.bat（Windows 一键启动）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "file:THIRD_PARTY_NOTICES.md",
+      "name": "文件存在：THIRD_PARTY_NOTICES.md（第三方许可声明）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "file:tests/browser-qa.mjs",
+      "name": "文件存在：tests/browser-qa.mjs（QA harness）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "file:README.md",
+      "name": "文件存在：README.md",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "vendor-addons",
+      "name": "vendor/three/addons 关键后处理/控制模块完整",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "controls/OrbitControls.js, postprocessing/EffectComposer.js, postprocessing/RenderPass.js, postprocessing/UnrealBloomPass.js, postprocessing/OutputPass.js"
+    },
+    {
+      "id": "structure-modules",
+      "name": "契约目录中的主要模块文件齐全",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "intro-qa-api",
+      "name": "src/main.js：__XMAS__ 暴露 getState/replayIntro/skipIntro/seekIntro/resumeIntro",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "getState, replayIntro, skipIntro, seekIntro, resumeIntro"
+    },
+    {
+      "id": "intro-qa-api-attached",
+      "name": "src/main.js：window.__XMAS__ 挂载 API（QA 可读取状态与 seek）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "index-html",
+      "name": "index.html 可读取",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "21794 字符"
+    },
+    {
+      "id": "html-title",
+      "name": "index.html：<title> 含「星光粒子圣诞树」",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "title=\"星光粒子圣诞树 · Starlight Christmas Tree\""
+    },
+    {
+      "id": "html-viewport",
+      "name": "index.html：viewport meta 含 width=device-width",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "检查移动端自适应前置条件"
+    },
+    {
+      "id": "html-canvas",
+      "name": "index.html：含 <canvas id=\"scene-canvas\">",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "html-loader",
+      "name": "index.html：含 #loader 加载遮罩",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "html-main-script",
+      "name": "index.html：含 <script type=\"module\" src=\"./src/main.js\">",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "importmap-present",
+      "name": "index.html：importmap 存在且为合法 JSON",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": ""
+    },
+    {
+      "id": "importmap-three",
+      "name": "importmap：\"three\" 指向本地 vendor/three",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "three → ./vendor/three/three.module.js"
+    },
+    {
+      "id": "importmap-addons",
+      "name": "importmap：\"three/addons/\" 指向本地 vendor/three/addons/",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "three/addons/ → ./vendor/three/addons/"
+    },
+    {
+      "id": "importmap-order",
+      "name": "importmap 位于 module 脚本之前（浏览器要求）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "importmap@830, module@17569"
+    },
+    {
+      "id": "index-local-assets",
+      "name": "index.html 引用的本地资源均存在",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "./styles/main.css, ./src/main.js"
+    },
+    {
+      "id": "html-lang",
+      "name": "index.html：<html lang=\"zh-CN\">（可访问性）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "no-external-urls",
+      "name": "index/styles/src 无 http(s)/协议相对外链（注释已排除）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "未发现外链"
+    },
+    {
+      "id": "no-file-urls",
+      "name": "index/styles/src 无 file:// 依赖",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "未发现 file://"
+    },
+    {
+      "id": "module-imports",
+      "name": "ES Module 导入全部可解析（相对路径 / importmap / vendor）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "57 条导入全部解析成功"
+    },
+    {
+      "id": "css-assets",
+      "name": "styles 中的本地 url()/@import 引用均存在",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "0 条本地引用"
+    },
+    {
+      "id": "required-dom-ids-source",
+      "name": "契约稳定 DOM ID 在 HTML/JS 中均有出处（最终以运行时为准）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "html: density, auto-rotate, rotate-speed, twinkle, bloom, snow, themes, reset-view, panel, panel-launcher, panel-close, loader, scene-canvas, skip-intro, replay-intro, density-value, density-count, rotate-speed-value, twinkle-value, bloom-value, quality-badge；js: "
+    },
+    {
+      "id": "value-ids-source",
+      "name": "数值文本 ID（density-value 等）在源码中有出处",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": "全部找到"
+    },
+    {
+      "id": "html-structural-ids",
+      "name": "canvas / loader / panel 直接写在 index.html 中（契约 4.1）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": "均存在"
+    },
+    {
+      "id": "readme-start",
+      "name": "README 含可执行的启动命令（serve.py / serve.mjs / python -m http.server）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": "serve.py 文档=有；serve.mjs/npm start 文档=有；python -m http.server 文档=有"
+    },
+    {
+      "id": "readme-python-serve",
+      "name": "README 记录推荐的 Python 启动方式 `serve.py`（Windows MIME 友好）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": "已记录"
+    },
+    {
+      "id": "readme-node-serve",
+      "name": "README 记录 `node serve.mjs` / `npm start` 启动方式",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": "已记录"
+    },
+    {
+      "id": "readme-qa",
+      "name": "README 提及 QA 运行方式（可选）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": ""
+    },
+    {
+      "id": "serve-py-mime",
+      "name": "serve.py 为 .js/.mjs 显式返回 text/javascript（避免 Windows MIME 问题）",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "text/javascript=有；.mjs=有"
+    },
+    {
+      "id": "start-bat-fallback",
+      "name": "start.bat 在无 Node 时回退到 serve.py（而非有 MIME 问题的 http.server）",
+      "ok": true,
+      "severity": "P2",
+      "blocking": false,
+      "detail": "已回退 serve.py"
+    },
+    {
+      "id": "package-json",
+      "name": "package.json 合法且含 start / qa 脚本",
+      "ok": true,
+      "severity": "P1",
+      "blocking": true,
+      "detail": "scripts: start, start:py, dev, qa, check"
+    }
+  ],
+  "observations": [
+    "样式文件 1 个，脚本文件 22 个"
+  ],
+  "externalUrls": [],
+  "missingImports": [],
+  "missingAssets": [],
+  "idSources": {
+    "density": "html",
+    "auto-rotate": "html",
+    "rotate-speed": "html",
+    "twinkle": "html",
+    "bloom": "html",
+    "snow": "html",
+    "themes": "html",
+    "reset-view": "html",
+    "panel": "html",
+    "panel-launcher": "html",
+    "panel-close": "html",
+    "loader": "html",
+    "scene-canvas": "html",
+    "skip-intro": "html",
+    "replay-intro": "html",
+    "density-value": "html",
+    "density-count": "html",
+    "rotate-speed-value": "html",
+    "twinkle-value": "html",
+    "bloom-value": "html",
+    "quality-badge": "html"
+  },
+  "domIds": {
+    "required": [
+      "density",
+      "auto-rotate",
+      "rotate-speed",
+      "twinkle",
+      "bloom",
+      "snow",
+      "themes",
+      "reset-view",
+      "panel",
+      "panel-launcher",
+      "panel-close",
+      "loader",
+      "scene-canvas",
+      "skip-intro",
+      "replay-intro"
+    ],
+    "optional": [
+      "density-value",
+      "density-count",
+      "rotate-speed-value",
+      "twinkle-value",
+      "bloom-value",
+      "quality-badge"
+    ],
+    "found": {
+      "density": "html",
+      "auto-rotate": "html",
+      "rotate-speed": "html",
+      "twinkle": "html",
+      "bloom": "html",
+      "snow": "html",
+      "themes": "html",
+      "reset-view": "html",
+      "panel": "html",
+      "panel-launcher": "html",
+      "panel-close": "html",
+      "loader": "html",
+      "scene-canvas": "html",
+      "skip-intro": "html",
+      "replay-intro": "html",
+      "density-value": "html",
+      "density-count": "html",
+      "rotate-speed-value": "html",
+      "twinkle-value": "html",
+      "bloom-value": "html",
+      "quality-badge": "html"
+    },
+    "missing": [],
+    "valueIdsMissing": []
+  },
+  "files": {
+    "styles": [
+      "styles/main.css"
+    ],
+    "scripts": [
+      "src/config.js",
+      "src/core/Quality.js",
+      "src/core/SceneApp.js",
+      "src/core/ThemeAnimator.js",
+      "src/main.js",
+      "src/scene/Atmosphere.js",
+      "src/scene/Ground.js",
+      "src/scene/IntroEffects.js",
+      "src/scene/IntroLights.js",
+      "src/scene/ParticleGreeting.js",
+      "src/scene/Sky.js",
+      "src/scene/Star.js",
+      "src/scene/TreeSystem.js",
+      "src/shaders/ground.js",
+      "src/shaders/ornament.js",
+      "src/shaders/sky.js",
+      "src/shaders/snow.js",
+      "src/shaders/star.js",
+      "src/shaders/tree.js",
+      "src/themes.js",
+      "src/ui/ControlPanel.js",
+      "src/utils/random.js"
+    ]
+  }
+}
