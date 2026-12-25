@@ -1,6 +1,6 @@
 {
   "kind": "static-check",
-  "generatedAt": "2026-12-25T08:27:12.698Z",
+  "generatedAt": "2026-12-25T09:58:09.113Z",
   "root": "G:\\Software\\Temp\\DeepSeekHarness\\Test\\christmas-particle-tree",
   "ok": true,
   "summary": {
@@ -357,7 +357,7 @@
       "ok": true,
       "severity": "P1",
       "blocking": true,
-      "detail": "scripts: start, start:py, dev, qa, check"
+      "detail": "scripts: start, start:py, dev, qa, check, build:single, test:single"
     }
   ],
   "observations": [

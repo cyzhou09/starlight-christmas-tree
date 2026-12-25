@@ -1,13 +1,14 @@
 # 星光粒子圣诞树 · Starlight Christmas Tree
 
 **在线预览（GitHub Pages）：** <https://cyzhou09.github.io/starlight-christmas-tree/>  
+**单文件离线版：** [`starlight-christmas-tree.html`](starlight-christmas-tree.html)（约 719 KB，双击即可运行全部功能；在线打开：<https://cyzhou09.github.io/starlight-christmas-tree/starlight-christmas-tree.html>）  
 **GitHub 仓库：** <https://github.com/cyzhou09/starlight-christmas-tree>  
-> 在线版由 `main` 分支直接静态直出（`.nojekyll`，无需构建）；打开后自动播放 18 秒开场，可点右上角「跳过开场」，或访问 `?intro=0` 直接看成品落款。
+> 在线版由 `main` 分支直接静态直出（`.nojekyll`，无需构建）；打开后自动播放 18 秒开场，可点右上角「跳过开场」，或访问 `?intro=0` 直接看成品落款。单文件离线版把 JS / CSS / Three.js 全部内联，可直接双击（`file://`）打开，同样支持全部交互与开场。
 
 > 一棵由 **25,694 颗光尘**（高画质 100% 密度：24,000 树体 + 1,650 花环 + 44 装饰球）与 1,300 片雪花/浮尘组成的 3D 粒子圣诞树。
 > 七层裙摆式松枝在深蓝星夜里缓慢旋转，金色、香槟金与象牙白的粒子各自呼吸闪烁；树顶五角星芒呼吸明灭。
 > 开场是一段 18 秒的完整演出：4 条交叉星轨与中心光核/星芒蓄能 → 蓝白+暖金地面光池铺开 → 6 股金色光柱升起 → 12 条粒子流束旋入成树 → 树顶星亮起 → 约 7.9s 全屏粒子闪爆 → 成品树展示 → 树右移、左侧标题淡入、粒子祝福语 `Merry Christmas` / `2026` 在标题下方汇聚（窄屏时祝福语在树下方）。高画质使用约 14,000 颗临时粒子 + 中心光核/光池/全屏闪屏三层光源；开场可跳过（右上角「跳过开场」），`?intro=0` 或 reduced-motion 可直接进入成品落款。36 张关键帧与代码阶段的逐帧对应见 [`演示视频/关键帧分析与代码映射.md`](演示视频/关键帧分析与代码映射.md)。
-> 纯原生 ES Module + Three.js + 自写 GLSL，无需构建、无需 `npm install`、无外部图片/字体/接口。
+> 源码版是纯原生 ES Module + Three.js + 自写 GLSL，无需构建、无需 `npm install`、无外部图片/字体/接口；单文件离线版则由同一份源码打包生成（仅重建单文件版时需要 `npm install` 安装开发依赖 esbuild）。
 
 ![暖金圣诞 · 默认状态（自动旋转开启）](qa/desktop-hero.png)
 
@@ -25,9 +26,27 @@
 
 ---
 
-## 一、快速启动（推荐：直接用终端）
+## 零、单文件离线版（最省事：双击一个 HTML）
 
-**必须通过本地 HTTP 访问**（ES Module + importmap 不支持 `file://` 直接双击打开）。推荐在终端里启动，不需要双击任何 `.bat`。
+如果只想把圣诞树发给别人或在自己电脑上直接打开，用仓库根目录的 [`starlight-christmas-tree.html`](starlight-christmas-tree.html)：
+
+- **双击即可**（或拖进 Chrome / Edge / Safari / Firefox）；**不需要本地服务器、不需要联网、不需要解压目录**。
+- 全部功能都在里面：18 秒开场与跳过/重播、四套主题、密度/闪烁/辉光/自动旋转/飘雪/复位、移动端适配、键盘与 reduced-motion 支持、`window.__XMAS__` 调试钩子。
+- 支持相同 URL 参数，例如 `starlight-christmas-tree.html?intro=0` 直达成品落款、`?quality=high&adaptive=0` 固定高画质（直接改地址栏即可）。
+- 已用 `file://` 实测：`npm run test:single` → **29/29 通过**（真实点击跳过、四主题、全部滑杆/开关、滚轮缩放、复位、重播后自然播完、移动端抽屉、无外网请求/无 console 错误）。
+- 由 [`tools/build-single.mjs`](tools/build-single.mjs) 从同一份源码生成（esbuild 打包 + 内联 CSS/Three.js）。改完源码后重新生成：
+  ```bash
+  npm install                 # 只安装开发依赖 esbuild；运行网页本身不需要依赖
+  npm run build:single        # 重新生成 starlight-christmas-tree.html
+  npm run test:single         # 可选：用本机 Chrome/Edge 做 file:// 验收（约 1 分钟）
+  ```
+- 体积约 719 KB（内联了 Three.js r170 + 全部手写 GLSL/UI/QA 钩子）；若需要完整源码、参考视频与 QA 截图，见下方源码版。
+
+---
+
+## 一、快速启动（源码版，推荐直接用终端）
+
+**源码版必须通过本地 HTTP 访问**（ES Module + importmap 不支持 `file://` 直接双击打开）。如果只想双击打开，请用上面的[单文件离线版](#零单文件离线版最省事双击一个-html)。推荐在终端里启动，不需要双击任何 `.bat`。
 
 ### Windows（PowerShell 或 CMD）
 
@@ -292,10 +311,12 @@ QA 逐张目检没有发现 P0/P1 视觉问题；下面几条是「可以更好�
 
 ```text
 christmas-particle-tree/
-├─ index.html                    # 页面骨架：canvas、loader、标题、控制面板、importmap
+├─ index.html                    # 源码版页面骨架：canvas、loader、标题、控制面板、importmap
+├─ starlight-christmas-tree.html # ★ 单文件离线版（719 KB，双击打开；由 npm run build:single 生成）
 ├─ README.md
 ├─ THIRD_PARTY_NOTICES.md        # 第三方依赖与许可
-├─ package.json                  # 仅提供 start / qa / check 脚本；无运行时依赖
+├─ package.json                  # 提供 start / qa / check / build:single / test:single；运行时零依赖
+├─ package-lock.json             # 开发依赖（仅 esbuild）的锁定文件
 ├─ serve.mjs                     # 零依赖 Node 静态服务器（可选）
 ├─ serve.py                      # 零依赖 Python 静态服务器（强制正确 JS MIME，Windows 友好）
 ├─ start.bat                     # Windows 可选一键启动（已修复为纯 ASCII + CRLF；推荐用终端）
@@ -327,9 +348,12 @@ christmas-particle-tree/
 │  ├─ three.module.js
 │  ├─ LICENSE
 │  └─ addons/{controls,postprocessing,shaders}/...
+├─ tools/
+│  └─ build-single.mjs           # 单文件离线版构建（esbuild 打包 IIFE + 内联 CSS）
 ├─ tests/
 │  ├─ browser-qa.mjs             # 无头 Chrome CDP 全量交互/视觉/响应式验收（Node 22+）
-│  └─ static-check.mjs           # 静态完整性 + 无外链 + DOM ID + 启动命令检查
+│  ├─ static-check.mjs           # 静态完整性 + 无外链 + DOM ID + 启动命令检查
+│  └─ single-file-check.mjs      # 单文件离线版 file:// 验收（29 项：开场/跳过/控件/移动端/无外网）
 └─ qa/                           # QA 生成的截图/报告（npm run qa 覆盖）
    ├─ desktop-hero.png
    ├─ desktop-{golden,ice,classic,aurora}.png
@@ -382,7 +406,12 @@ node tests/browser-qa.mjs --only intro        # 仅开场：真实计时 + skip/
 node tests/browser-qa.mjs --only mobile,low
 node tests/browser-qa.mjs --only desktop --stable 2500
 BASE_URL=http://127.0.0.1:8000/ node tests/browser-qa.mjs
+
+# 3) 单文件离线版验收（直接 file:// 打开，不需要服务器）
+node tests/single-file-check.mjs   # 或 npm run test:single；需先有构建好的 starlight-christmas-tree.html
 ```
+
+**单文件离线版（独立检查，不替代上面的 277 项源码版 QA）**：`npm run test:single` 用本机 Chrome/Edge 以 `file://` 打开 `starlight-christmas-tree.html`，实测 **29/29 通过**：开场自动播放→真实点击跳过→finale、四主题、密度/闪烁/辉光/速度滑杆、自动旋转/飘雪开关、滚轮缩放、复位视角、重播后自然播完（约 16.5s）、移动端 390×844 抽屉、无 http(s) 请求、无 console/page 错误。单文件版与源码版共用同一套 JS/CSS，只是打包内联，因此源码版 QA 覆盖的视觉/交互逻辑同样适用。
 
 无头 Chrome 默认使用 SwiftShader 软件 WebGL：它保证 WebGL2 可用，但帧率只有几 FPS，不能代表真实 GPU 性能；为了拿到完整画质，QA 桌面/主题/移动端用 `?quality=high&adaptive=0`，并单独测试 `?quality=low&adaptive=0` 与默认 auto。真实低端设备上的自动降档与 DPR 限制由 `Quality.js` + `SceneApp.js` 处理。
 
@@ -405,6 +434,7 @@ QA 检查覆盖：
 - **落款构图与面板默认状态**：宽屏结束时树与地面光池/粒子环右移、标题与粒子祝福语在左，面板保持收起；因此桌面首次加载不再默认展开面板，需点右上角「控制台」打开。面板打开时会覆盖右侧部分树景，这是浮层控制的预期取舍。
 - **开场粒子的数量**：高画质约 14,000 颗临时粒子（星轨 3000 / 地面粒子环 1700 / 光柱 1300 / 旋涡 3600 / 爆闪 4400），medium / low 分别按 0.82 / 0.62 缩放；外加上 `IntroLights` 的三层加法光源与树体本身，因此开场是全片最重的阶段。低端设备如觉得开场吃紧，可优先降 `CONFIG.intro.effects.qualityScale.low` 或 `CONFIG.intro.lights` 的 gain。
 - **开场光源是全屏加法层**：中心光核与爆闪在峰值时会很亮（这是对参考 8/31 帧强闪的还原）；如果觉得过曝，调低 `CONFIG.intro.lights.coreGain / flashGain` 即可，不必改 shader。
+- **单文件离线版**：由同一份源码经 esbuild 打包内联生成，功能与源码版一致（不含 `演示视频/`、`qa/` 证据等开发资料，体节约 719 KB）；修改源码后需要重新运行 `npm run build:single`。它不经过 importmap / 模块加载，因此没有源码版那个“模块 MIME 加载失败”的 watchdog；WebGL 不可用或上下文丢失仍由页面自身的错误提示处理。
 - **WebGL2 必需**：Three.js r170 使用 WebGL2；非常旧的浏览器/关闭硬件加速且禁用软件 WebGL 的环境会在 loader 中看到中文错误提示。
 - **静态服务器 MIME**：ES Module 必须由服务器以 JavaScript MIME 返回。macOS/Linux 的 `python3 -m http.server` 一般没问题；部分 Windows 机器上内置 `http.server` 会把 `.js` 当作 `text/plain`，此时请用 `python serve.py` 或 `node serve.mjs`。如果模块加载失败，页面会在加载遮罩中显示明确的中文提示，而不是停在 0%。
 - **无帧缓冲拖尾**：为保持旋转干净与 60fps 余量，流光通过花环行波、星芒/光晕、极光与雪实现；如果一定要「粒子拖尾」，可在 `EffectComposer` 前加 AfterimagePass（会带来残影与额外开销，未默认启用）。
